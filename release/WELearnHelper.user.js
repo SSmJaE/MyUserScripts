@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         WELearn网课助手
 // @namespace    https://github.com/SSmJaE/WELearnHelper
-// @version      1.1.0
+// @version      1.2.0
 // @author       SSmJaE
-// @description  显示WE Learn随行课堂题目答案；支持班级测试；自动答题；刷时长；基于生成式AI(ChatGPT)的答案生成
+// @description  随行课堂网页练习与题库助手，支持课程适配、参考答案、练习进度与可选的 AI 补答。
 // @license      GPL-3.0
 // @icon         https://vitejs.dev/logo.svg
 // @homepage     https://www.github.com/SSmJaE/
@@ -12,9 +12,9 @@
 // @match        *://wetest.sflep.com/*
 // @match        *://courseappserver.sflep.com/*
 // @match        *://centercourseware.sflep.com/*
+// @match        https://appcourse.sflep.com/*
 // @require      https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js
 // @require      https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js
-// @connect      localhost
 // @connect      47.100.166.53
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -32,7 +32,7 @@ var __publicField = (obj, key, value) => {
   return value;
 };
 (function(React$1, require$$2) {
-  var _a, _b, _c, _d;
+  var _a, _b, _c;
   "use strict";
   function _interopNamespaceDefault(e2) {
     const n2 = Object.create(null, { [Symbol.toStringTag]: { value: "Module" } });
@@ -250,11 +250,11 @@ var __publicField = (obj, key, value) => {
     const snap2 = Array.isArray(target) ? [] : Object.create(Object.getPrototypeOf(target));
     h$8(snap2, true);
     snapCache.set(target, [version, snap2]);
-    Reflect.ownKeys(target).forEach((key) => {
-      if (Object.getOwnPropertyDescriptor(snap2, key)) {
+    Reflect.ownKeys(target).forEach((key2) => {
+      if (Object.getOwnPropertyDescriptor(snap2, key2)) {
         return;
       }
-      const value = Reflect.get(target, key);
+      const value = Reflect.get(target, key2);
       const desc = {
         value,
         enumerable: true,
@@ -277,7 +277,7 @@ var __publicField = (obj, key, value) => {
           handlePromise
         );
       }
-      Object.defineProperty(snap2, key, desc);
+      Object.defineProperty(snap2, key2, desc);
     });
     return snap2;
   }, proxyCache = /* @__PURE__ */ new WeakMap(), versionHolder = [1, 1], proxyFunction = (initialObject) => {
@@ -413,17 +413,17 @@ var __publicField = (obj, key, value) => {
       addListener
     ];
     proxyStateMap.set(proxyObject, proxyState);
-    Reflect.ownKeys(initialObject).forEach((key) => {
+    Reflect.ownKeys(initialObject).forEach((key2) => {
       const desc = Object.getOwnPropertyDescriptor(
         initialObject,
-        key
+        key2
       );
       if ("value" in desc) {
-        proxyObject[key] = initialObject[key];
+        proxyObject[key2] = initialObject[key2];
         delete desc.value;
         delete desc.writable;
       }
-      Object.defineProperty(baseObject, key, desc);
+      Object.defineProperty(baseObject, key2, desc);
     });
     return proxyObject;
   }) => [
@@ -627,8 +627,8 @@ var __publicField = (obj, key, value) => {
     let isTimeTraveling = false;
     const devtools2 = extension.connect({ name });
     const unsub1 = subscribe(proxyObject, (ops) => {
-      const action = ops.filter(([_2, path]) => path[0] !== DEVTOOLS).map(([op, path]) => `${op}:${path.map(String).join(".")}`).join(", ");
-      if (!action) {
+      const action2 = ops.filter(([_2, path]) => path[0] !== DEVTOOLS).map(([op, path]) => `${op}:${path.map(String).join(".")}`).join(", ");
+      if (!action2) {
         return;
       }
       if (isTimeTraveling) {
@@ -638,7 +638,7 @@ var __publicField = (obj, key, value) => {
         delete snapWithoutDevtools[DEVTOOLS];
         devtools2.send(
           {
-            type: action,
+            type: action2,
             updatedAt: (/* @__PURE__ */ new Date()).toLocaleString()
           },
           snapWithoutDevtools
@@ -646,7 +646,7 @@ var __publicField = (obj, key, value) => {
       }
     });
     const unsub2 = devtools2.subscribe((message) => {
-      var _a2, _b2, _c2, _d2, _e2, _f;
+      var _a2, _b2, _c2, _d, _e2, _f;
       if (message.type === "ACTION" && message.payload) {
         try {
           Object.assign(proxyObject, JSON.parse(message.payload));
@@ -666,17 +666,17 @@ var __publicField = (obj, key, value) => {
         proxyObject[DEVTOOLS] = message;
       } else if (message.type === "DISPATCH" && ((_c2 = message.payload) == null ? void 0 : _c2.type) === "COMMIT") {
         devtools2.init(snapshot(proxyObject));
-      } else if (message.type === "DISPATCH" && ((_d2 = message.payload) == null ? void 0 : _d2.type) === "IMPORT_STATE") {
+      } else if (message.type === "DISPATCH" && ((_d = message.payload) == null ? void 0 : _d.type) === "IMPORT_STATE") {
         const actions = (_e2 = message.payload.nextLiftedState) == null ? void 0 : _e2.actionsById;
         const computedStates = ((_f = message.payload.nextLiftedState) == null ? void 0 : _f.computedStates) || [];
         isTimeTraveling = true;
         computedStates.forEach(({ state }, index2) => {
-          const action = actions[index2] || "No action found";
+          const action2 = actions[index2] || "No action found";
           Object.assign(proxyObject, state);
           if (index2 === 0) {
             devtools2.init(snapshot(proxyObject));
           } else {
-            devtools2.send(action, snapshot(proxyObject));
+            devtools2.send(action2, snapshot(proxyObject));
           }
         });
       }
@@ -706,6 +706,9 @@ var __publicField = (obj, key, value) => {
     }
     addLog(log2) {
       store.logs.push(log2);
+      if (store.logs.length > this.maxSize + this.shiftOffset) {
+        store.logs.splice(0, store.logs.length - this.maxSize);
+      }
       if (store.userSettings.autoScrollDown) {
         scrollDown();
       }
@@ -717,14 +720,14 @@ var __publicField = (obj, key, value) => {
         id: option.id ?? `${Math.random()}`
       });
     }
-    info({ id, content, extra, action }) {
-      return this.log({ type: "info", id, content, extra, action });
+    info({ id, content, extra, action: action2 }) {
+      return this.log({ type: "info", id, content, extra, action: action2 });
     }
-    question({ id, content, extra, action }) {
-      return this.log({ type: "question", id, content, extra, action });
+    question({ id, content, extra, action: action2 }) {
+      return this.log({ type: "question", id, content, extra, action: action2 });
     }
-    error({ id, content, extra, action }) {
-      return this.log({ type: "error", id, content, extra, action });
+    error({ id, content, extra, action: action2 }) {
+      return this.log({ type: "error", id, content, extra, action: action2 });
     }
     hr() {
       this.info({ content: "即将切换题型" });
@@ -842,13 +845,13 @@ var __publicField = (obj, key, value) => {
     return pattern.test(toSource$1(value));
   }
   var _baseIsNative = baseIsNative$1;
-  function getValue$2(object, key) {
-    return object == null ? void 0 : object[key];
+  function getValue$2(object, key2) {
+    return object == null ? void 0 : object[key2];
   }
   var _getValue = getValue$2;
   var baseIsNative = _baseIsNative, getValue$1 = _getValue;
-  function getNative$6(object, key) {
-    var value = getValue$1(object, key);
+  function getNative$6(object, key2) {
+    var value = getValue$1(object, key2);
     return baseIsNative(value) ? value : void 0;
   }
   var _getNative = getNative$6;
@@ -970,21 +973,11 @@ var __publicField = (obj, key, value) => {
       return result;
     };
   }
-  function injectJs(source) {
-    const parent = document;
-    const scriptElement = parent.createElement("script");
-    scriptElement.setAttribute("type", "text/javascript");
-    scriptElement.src = source;
-    scriptElement.className = "injected-js";
-    parent.documentElement.appendChild(scriptElement);
-    return scriptElement;
-  }
-  injectJs((_a = chrome.runtime) == null ? void 0 : _a.getURL("index.js"));
   const EXTENSION_NAME = "eocs-helper";
   const sessions = /* @__PURE__ */ new Map();
   async function fromContentToInject(messageEvent) {
     const message = messageEvent.data;
-    if (!message.extensionName || message.extensionName !== EXTENSION_NAME) {
+    if (messageEvent.source !== window || !message || message.extensionName !== EXTENSION_NAME) {
       return;
     }
     if (!(message.sessionSource === "content" && message.sessionTarget === "inject")) {
@@ -1007,13 +1000,13 @@ var __publicField = (obj, key, value) => {
       GM_setValue$1 = await Promise.resolve().then(() => index).then((module) => module.GM_setValue);
     }
   }
-  async function setValue(key, value) {
+  async function setValue(key2, value) {
     if (!hasInitializeSetValue) {
       await initializeSetValue();
       hasInitializeSetValue = true;
     }
     {
-      await GM_setValue$1(key, JSON.stringify(value));
+      await GM_setValue$1(key2, JSON.stringify(value));
     }
   }
   let hasInitializeGetValue = false;
@@ -1023,14 +1016,14 @@ var __publicField = (obj, key, value) => {
       GM_getValue$1 = await Promise.resolve().then(() => index).then((module) => module.GM_getValue);
     }
   }
-  async function getValue(key, defaultValue) {
+  async function getValue(key2, defaultValue) {
     if (!hasInitializeGetValue) {
       await initializeGetValue();
       hasInitializeGetValue = true;
     }
     let returnValue = void 0;
     {
-      const temp = await GM_getValue$1(key, defaultValue);
+      const temp = await GM_getValue$1(key2, defaultValue);
       try {
         returnValue = JSON.parse(temp);
       } catch (error) {
@@ -1061,19 +1054,23 @@ var __publicField = (obj, key, value) => {
       __publicField(this, "sectionSettings", []);
       __publicField(this, "logs", []);
     }
-    setVisibility(key, value) {
-      this.visibility[key] = value;
+    setVisibility(key2, value) {
+      this.visibility[key2] = value;
     }
-    setPosition(key, value) {
-      this.position[key] = value;
+    setPosition(key2, value) {
+      this.position[key2] = value;
     }
     setTabIndex(index2) {
       this.tabIndex = index2;
     }
     /** 因为subscribe了这个key，如果直接替换(=)，会导致subscribe失效 */
     setUserSettings(userSettings) {
-      for (const [key, value] of Object.entries(userSettings || {})) {
-        this.userSettings[key] = value;
+      if ((userSettings == null ? void 0 : userSettings.autoCourseRun) === true)
+        userSettings = { ...userSettings, autoSolve: true };
+      else if ((userSettings == null ? void 0 : userSettings.autoSolve) === false)
+        userSettings = { ...userSettings, autoCourseRun: false };
+      for (const [key2, value] of Object.entries(userSettings || {})) {
+        this.userSettings[key2] = value;
       }
     }
     /**
@@ -1131,24 +1128,25 @@ var __publicField = (obj, key, value) => {
   async function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
-  const apiServer = "http://47.100.166.53/api";
+  const apiServer = "https://47.100.166.53/api";
   const homepage = "https://www.github.com/SSmJaE/";
   const projects = {
     welearn: {
       title: "随行课堂网课助手",
       name: "WELearn网课助手",
-      version: "1.1.0",
+      version: "1.2.0",
+      extensionVersion: "1.2.0.6",
       matches: [
         "*://course.sflep.com/*",
         "*://welearn.sflep.com/*",
         "*://wetest.sflep.com/*",
         "*://courseappserver.sflep.com/*",
-        "*://centercourseware.sflep.com/*"
+        "*://centercourseware.sflep.com/*",
+        "https://appcourse.sflep.com/*"
       ],
       namespace: "https://github.com/SSmJaE/WELearnHelper",
-      description: "显示WE Learn随行课堂题目答案；支持班级测试；自动答题；刷时长；基于生成式AI(ChatGPT)的答案生成",
+      description: "随行课堂网页练习与题库助手，支持课程适配、参考答案、练习进度与可选的 AI 补答。",
       connect: [
-        "localhost",
         "47.100.166.53"
       ]
     },
@@ -1160,7 +1158,6 @@ var __publicField = (obj, key, value) => {
       namespace: "https://github.com/SSmJaE/TsinghuaELTHelper",
       description: "显示清华社网课题目答案",
       connect: [
-        "localhost",
         "47.100.166.53"
       ]
     }
@@ -1217,8 +1214,8 @@ var __publicField = (obj, key, value) => {
     }
     replaceMap["%C2"] = "�";
     const entries = Object.keys(replaceMap);
-    for (const key of entries) {
-      input = input.replace(new RegExp(key, "g"), replaceMap[key]);
+    for (const key2 of entries) {
+      input = input.replace(new RegExp(key2, "g"), replaceMap[key2]);
     }
     return input;
   }
@@ -1251,19 +1248,19 @@ var __publicField = (obj, key, value) => {
   function includeKeys(object, predicate) {
     const result = {};
     if (Array.isArray(predicate)) {
-      for (const key of predicate) {
-        const descriptor = Object.getOwnPropertyDescriptor(object, key);
+      for (const key2 of predicate) {
+        const descriptor = Object.getOwnPropertyDescriptor(object, key2);
         if (descriptor == null ? void 0 : descriptor.enumerable) {
-          Object.defineProperty(result, key, descriptor);
+          Object.defineProperty(result, key2, descriptor);
         }
       }
     } else {
-      for (const key of Reflect.ownKeys(object)) {
-        const descriptor = Object.getOwnPropertyDescriptor(object, key);
+      for (const key2 of Reflect.ownKeys(object)) {
+        const descriptor = Object.getOwnPropertyDescriptor(object, key2);
         if (descriptor.enumerable) {
-          const value = object[key];
-          if (predicate(key, value, object)) {
-            Object.defineProperty(result, key, descriptor);
+          const value = object[key2];
+          if (predicate(key2, value, object)) {
+            Object.defineProperty(result, key2, descriptor);
           }
         }
       }
@@ -1276,7 +1273,7 @@ var __publicField = (obj, key, value) => {
   function encoderForArrayFormat(options) {
     switch (options.arrayFormat) {
       case "index": {
-        return (key) => (result, value) => {
+        return (key2) => (result, value) => {
           const index2 = result.length;
           if (value === void 0 || options.skipNull && value === null || options.skipEmptyString && value === "") {
             return result;
@@ -1284,46 +1281,46 @@ var __publicField = (obj, key, value) => {
           if (value === null) {
             return [
               ...result,
-              [encode(key, options), "[", index2, "]"].join("")
+              [encode(key2, options), "[", index2, "]"].join("")
             ];
           }
           return [
             ...result,
-            [encode(key, options), "[", encode(index2, options), "]=", encode(value, options)].join("")
+            [encode(key2, options), "[", encode(index2, options), "]=", encode(value, options)].join("")
           ];
         };
       }
       case "bracket": {
-        return (key) => (result, value) => {
+        return (key2) => (result, value) => {
           if (value === void 0 || options.skipNull && value === null || options.skipEmptyString && value === "") {
             return result;
           }
           if (value === null) {
             return [
               ...result,
-              [encode(key, options), "[]"].join("")
+              [encode(key2, options), "[]"].join("")
             ];
           }
           return [
             ...result,
-            [encode(key, options), "[]=", encode(value, options)].join("")
+            [encode(key2, options), "[]=", encode(value, options)].join("")
           ];
         };
       }
       case "colon-list-separator": {
-        return (key) => (result, value) => {
+        return (key2) => (result, value) => {
           if (value === void 0 || options.skipNull && value === null || options.skipEmptyString && value === "") {
             return result;
           }
           if (value === null) {
             return [
               ...result,
-              [encode(key, options), ":list="].join("")
+              [encode(key2, options), ":list="].join("")
             ];
           }
           return [
             ...result,
-            [encode(key, options), ":list=", encode(value, options)].join("")
+            [encode(key2, options), ":list=", encode(value, options)].join("")
           ];
         };
       }
@@ -1331,31 +1328,31 @@ var __publicField = (obj, key, value) => {
       case "separator":
       case "bracket-separator": {
         const keyValueSep = options.arrayFormat === "bracket-separator" ? "[]=" : "=";
-        return (key) => (result, value) => {
+        return (key2) => (result, value) => {
           if (value === void 0 || options.skipNull && value === null || options.skipEmptyString && value === "") {
             return result;
           }
           value = value === null ? "" : value;
           if (result.length === 0) {
-            return [[encode(key, options), keyValueSep, encode(value, options)].join("")];
+            return [[encode(key2, options), keyValueSep, encode(value, options)].join("")];
           }
           return [[result, encode(value, options)].join(options.arrayFormatSeparator)];
         };
       }
       default: {
-        return (key) => (result, value) => {
+        return (key2) => (result, value) => {
           if (value === void 0 || options.skipNull && value === null || options.skipEmptyString && value === "") {
             return result;
           }
           if (value === null) {
             return [
               ...result,
-              encode(key, options)
+              encode(key2, options)
             ];
           }
           return [
             ...result,
-            [encode(key, options), "=", encode(value, options)].join("")
+            [encode(key2, options), "=", encode(value, options)].join("")
           ];
         };
       }
@@ -1365,82 +1362,82 @@ var __publicField = (obj, key, value) => {
     let result;
     switch (options.arrayFormat) {
       case "index": {
-        return (key, value, accumulator) => {
-          result = /\[(\d*)]$/.exec(key);
-          key = key.replace(/\[\d*]$/, "");
+        return (key2, value, accumulator) => {
+          result = /\[(\d*)]$/.exec(key2);
+          key2 = key2.replace(/\[\d*]$/, "");
           if (!result) {
-            accumulator[key] = value;
+            accumulator[key2] = value;
             return;
           }
-          if (accumulator[key] === void 0) {
-            accumulator[key] = {};
+          if (accumulator[key2] === void 0) {
+            accumulator[key2] = {};
           }
-          accumulator[key][result[1]] = value;
+          accumulator[key2][result[1]] = value;
         };
       }
       case "bracket": {
-        return (key, value, accumulator) => {
-          result = /(\[])$/.exec(key);
-          key = key.replace(/\[]$/, "");
+        return (key2, value, accumulator) => {
+          result = /(\[])$/.exec(key2);
+          key2 = key2.replace(/\[]$/, "");
           if (!result) {
-            accumulator[key] = value;
+            accumulator[key2] = value;
             return;
           }
-          if (accumulator[key] === void 0) {
-            accumulator[key] = [value];
+          if (accumulator[key2] === void 0) {
+            accumulator[key2] = [value];
             return;
           }
-          accumulator[key] = [...accumulator[key], value];
+          accumulator[key2] = [...accumulator[key2], value];
         };
       }
       case "colon-list-separator": {
-        return (key, value, accumulator) => {
-          result = /(:list)$/.exec(key);
-          key = key.replace(/:list$/, "");
+        return (key2, value, accumulator) => {
+          result = /(:list)$/.exec(key2);
+          key2 = key2.replace(/:list$/, "");
           if (!result) {
-            accumulator[key] = value;
+            accumulator[key2] = value;
             return;
           }
-          if (accumulator[key] === void 0) {
-            accumulator[key] = [value];
+          if (accumulator[key2] === void 0) {
+            accumulator[key2] = [value];
             return;
           }
-          accumulator[key] = [...accumulator[key], value];
+          accumulator[key2] = [...accumulator[key2], value];
         };
       }
       case "comma":
       case "separator": {
-        return (key, value, accumulator) => {
+        return (key2, value, accumulator) => {
           const isArray = typeof value === "string" && value.includes(options.arrayFormatSeparator);
           const isEncodedArray = typeof value === "string" && !isArray && decode(value, options).includes(options.arrayFormatSeparator);
           value = isEncodedArray ? decode(value, options) : value;
           const newValue = isArray || isEncodedArray ? value.split(options.arrayFormatSeparator).map((item) => decode(item, options)) : value === null ? value : decode(value, options);
-          accumulator[key] = newValue;
+          accumulator[key2] = newValue;
         };
       }
       case "bracket-separator": {
-        return (key, value, accumulator) => {
-          const isArray = /(\[])$/.test(key);
-          key = key.replace(/\[]$/, "");
+        return (key2, value, accumulator) => {
+          const isArray = /(\[])$/.test(key2);
+          key2 = key2.replace(/\[]$/, "");
           if (!isArray) {
-            accumulator[key] = value ? decode(value, options) : value;
+            accumulator[key2] = value ? decode(value, options) : value;
             return;
           }
           const arrayValue = value === null ? [] : value.split(options.arrayFormatSeparator).map((item) => decode(item, options));
-          if (accumulator[key] === void 0) {
-            accumulator[key] = arrayValue;
+          if (accumulator[key2] === void 0) {
+            accumulator[key2] = arrayValue;
             return;
           }
-          accumulator[key] = [...accumulator[key], ...arrayValue];
+          accumulator[key2] = [...accumulator[key2], ...arrayValue];
         };
       }
       default: {
-        return (key, value, accumulator) => {
-          if (accumulator[key] === void 0) {
-            accumulator[key] = value;
+        return (key2, value, accumulator) => {
+          if (accumulator[key2] === void 0) {
+            accumulator[key2] = value;
             return;
           }
-          accumulator[key] = [...[accumulator[key]].flat(), value];
+          accumulator[key2] = [...[accumulator[key2]].flat(), value];
         };
       }
     }
@@ -1467,7 +1464,7 @@ var __publicField = (obj, key, value) => {
       return input.sort();
     }
     if (typeof input === "object") {
-      return keysSorter(Object.keys(input)).sort((a2, b2) => Number(a2) - Number(b2)).map((key) => input[key]);
+      return keysSorter(Object.keys(input)).sort((a2, b2) => Number(a2) - Number(b2)).map((key2) => input[key2]);
     }
     return input;
   }
@@ -1527,31 +1524,31 @@ var __publicField = (obj, key, value) => {
         continue;
       }
       const parameter_ = options.decode ? parameter.replace(/\+/g, " ") : parameter;
-      let [key, value] = splitOnFirst(parameter_, "=");
-      if (key === void 0) {
-        key = parameter_;
+      let [key2, value] = splitOnFirst(parameter_, "=");
+      if (key2 === void 0) {
+        key2 = parameter_;
       }
       value = value === void 0 ? null : ["comma", "separator", "bracket-separator"].includes(options.arrayFormat) ? value : decode(value, options);
-      formatter(decode(key, options), value, returnValue);
+      formatter(decode(key2, options), value, returnValue);
     }
-    for (const [key, value] of Object.entries(returnValue)) {
+    for (const [key2, value] of Object.entries(returnValue)) {
       if (typeof value === "object" && value !== null) {
-        for (const [key2, value2] of Object.entries(value)) {
-          value[key2] = parseValue(value2, options);
+        for (const [key22, value2] of Object.entries(value)) {
+          value[key22] = parseValue(value2, options);
         }
       } else {
-        returnValue[key] = parseValue(value, options);
+        returnValue[key2] = parseValue(value, options);
       }
     }
     if (options.sort === false) {
       return returnValue;
     }
-    return (options.sort === true ? Object.keys(returnValue).sort() : Object.keys(returnValue).sort(options.sort)).reduce((result, key) => {
-      const value = returnValue[key];
+    return (options.sort === true ? Object.keys(returnValue).sort() : Object.keys(returnValue).sort(options.sort)).reduce((result, key2) => {
+      const value = returnValue[key2];
       if (Boolean(value) && typeof value === "object" && !Array.isArray(value)) {
-        result[key] = keysSorter(value);
+        result[key2] = keysSorter(value);
       } else {
-        result[key] = value;
+        result[key2] = value;
       }
       return result;
     }, /* @__PURE__ */ Object.create(null));
@@ -1568,33 +1565,33 @@ var __publicField = (obj, key, value) => {
       ...options
     };
     validateArrayFormatSeparator(options.arrayFormatSeparator);
-    const shouldFilter = (key) => options.skipNull && isNullOrUndefined(object[key]) || options.skipEmptyString && object[key] === "";
+    const shouldFilter = (key2) => options.skipNull && isNullOrUndefined(object[key2]) || options.skipEmptyString && object[key2] === "";
     const formatter = encoderForArrayFormat(options);
     const objectCopy = {};
-    for (const [key, value] of Object.entries(object)) {
-      if (!shouldFilter(key)) {
-        objectCopy[key] = value;
+    for (const [key2, value] of Object.entries(object)) {
+      if (!shouldFilter(key2)) {
+        objectCopy[key2] = value;
       }
     }
-    const keys = Object.keys(objectCopy);
+    const keys2 = Object.keys(objectCopy);
     if (options.sort !== false) {
-      keys.sort(options.sort);
+      keys2.sort(options.sort);
     }
-    return keys.map((key) => {
-      const value = object[key];
+    return keys2.map((key2) => {
+      const value = object[key2];
       if (value === void 0) {
         return "";
       }
       if (value === null) {
-        return encode(key, options);
+        return encode(key2, options);
       }
       if (Array.isArray(value)) {
         if (value.length === 0 && options.arrayFormat === "bracket-separator") {
-          return encode(key, options) + "[]";
+          return encode(key2, options) + "[]";
         }
-        return value.reduce(formatter(key), []).join("&");
+        return value.reduce(formatter(key2), []).join("&");
       }
-      return encode(key, options) + "=" + encode(value, options);
+      return encode(key2, options) + "=" + encode(value, options);
     }).filter((x2) => x2.length > 0).join("&");
   }
   function parseUrl(url, options) {
@@ -1652,7 +1649,7 @@ var __publicField = (obj, key, value) => {
     }, options);
   }
   function exclude(input, filter, options) {
-    const exclusionFilter = Array.isArray(filter) ? (key) => !filter.includes(key) : (key, value) => !filter(key, value);
+    const exclusionFilter = Array.isArray(filter) ? (key2) => !filter.includes(key2) : (key2, value) => !filter(key2, value);
     return pick(input, exclusionFilter, options);
   }
   const queryString = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
@@ -1665,15 +1662,98 @@ var __publicField = (obj, key, value) => {
     stringify: stringify$1,
     stringifyUrl
   }, Symbol.toStringTag, { value: "Module" }));
+  function secureBackend(address) {
+    const url = new URL(address);
+    return !url.username && !url.password && (url.protocol === "https:" || url.protocol === "http:" && ["127.0.0.1", "localhost"].includes(url.hostname));
+  }
+  function credentialHeaders(route, token2, address) {
+    if (!route.startsWith("/") || route.startsWith("//") || route.includes("\\"))
+      return {};
+    if (typeof token2 !== "string" || !token2)
+      return {};
+    if (!secureBackend(address))
+      throw new Error("访问令牌只能用于 HTTPS 或本机后端");
+    if (!/^wh_[A-Za-z0-9_-]{43}$/.test(token2))
+      throw new Error("后端访问令牌格式不正确");
+    return { Authorization: `Bearer ${token2}` };
+  }
+  const day = 864e5;
+  const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+  const initializations = /* @__PURE__ */ new Map();
+  function fresh(value) {
+    const b2 = value;
+    const now2 = Date.now();
+    return typeof (b2 == null ? void 0 : b2.id) === "string" && uuid.test(b2.id) && Number.isSafeInteger(b2.expires) && b2.expires > now2 && b2.expires <= now2 + day;
+  }
+  async function quotaHeaders(route, method, address, read, write) {
+    if (method !== "POST" || !/^\/(version|catalog|query|collect)\/$/.test(route) || !secureBackend(address))
+      return {};
+    const key2 = "quotaV1:" + address;
+    let work = initializations.get(key2);
+    if (!work) {
+      work = (async () => {
+        let value = await read(key2);
+        if (!fresh(value)) {
+          await write(key2, { id: crypto.randomUUID(), expires: Date.now() + day });
+          value = await read(key2);
+        }
+        return fresh(value) ? value.id : "";
+      })().finally(() => initializations.delete(key2));
+      initializations.set(key2, work);
+    }
+    const id = await work.catch(() => "");
+    return id ? { "X-WELearn-Install": id } : {};
+  }
+  const backendAddress = "https://47.100.166.53/api".replace(/\/$/, "");
+  const credentialKey = `backendToken:${backendAddress}`;
+  async function saveBackendCredential(token2) {
+    if (token2)
+      credentialHeaders("/catalog/", token2.trim(), backendAddress);
+    await setValue(credentialKey, token2.trim());
+  }
+  async function hasBackendCredential() {
+    return !!await getValue(credentialKey, "");
+  }
+  async function backendCredentialHeaders(route, method = "GET") {
+    if (!route.startsWith("/") || route.startsWith("//") || route.includes("\\"))
+      return {};
+    const saved = await getValue(credentialKey, "").catch(() => "");
+    if (saved)
+      return credentialHeaders(route, saved, backendAddress);
+    return quotaHeaders(route, method, backendAddress, getValue, setValue);
+  }
   function getFullUrl(url, query = {}) {
     for (const [, value] of Object.entries(query)) {
       if (typeof value === "object")
         throw new Error("query params不应为嵌套对象，拍平或者手动序列化子对象");
     }
     return queryString.stringifyUrl({
-      url: url.startsWith("/") ? `${metadata.apiServer}/${"welearn"}${url}` : url,
+      url: url.startsWith("/") ? `${"https://47.100.166.53/api"}/${"welearn"}${url}` : url,
       query
     });
+  }
+  function responseError(text, status) {
+    var _a2;
+    try {
+      const body = JSON.parse(text);
+      const message = (_a2 = body == null ? void 0 : body.error) == null ? void 0 : _a2.message;
+      switch (message) {
+        case "Authentication required":
+          return new Error("请先在「题库访问」填写助手访问令牌。");
+        case "Invalid or expired credential":
+          return new Error("访问令牌无效或已过期，请在“题库访问”中更换或清除。");
+        case "今日免费 AI 补答额度已用完":
+          return new Error("你今天的 AI 补答次数已用完，未收录答案的题目暂时无法补答。北京时间早上 8 点重置。");
+        case "Daily AI request budget reached":
+          return new Error("全站今天的 AI 补答次数已用完，未收录答案的题目暂时无法补答。北京时间早上 8 点重置。");
+        case "DeepSeek is not configured":
+          return new Error("服务端尚未启用 AI 补答。");
+      }
+      if (typeof message === "string")
+        return new Error(message.slice(0, 500));
+    } catch {
+    }
+    return new Error(status ? `后端请求失败（HTTP ${status}）` : "后端请求失败");
   }
   let hasInitializeXhr = false;
   let GM_xmlhttpRequest$1;
@@ -1682,46 +1762,50 @@ var __publicField = (obj, key, value) => {
       GM_xmlhttpRequest$1 = await Promise.resolve().then(() => index).then((module) => module.GM_xmlhttpRequest);
     }
   }
-  function requestForUserscript(url, { method, headers = {}, query, body } = {
+  async function requestForUserscript(url, { method, headers = {}, query, body } = {
     method: "GET",
     headers: {},
     body: void 0,
     query: void 0
   }) {
-    return new Promise(async (resolve, reject) => {
-      if (!hasInitializeXhr) {
-        await initializeXhr();
-        hasInitializeXhr = true;
-      }
+    if (!hasInitializeXhr) {
+      await initializeXhr();
+      hasInitializeXhr = true;
+    }
+    const authentication = await backendCredentialHeaders(url, method);
+    const supplied = Object.fromEntries(Object.entries(headers).filter(([key2]) => !/^(x-welearn-install|authorization|cookie)$/i.test(key2)));
+    return new Promise((resolve, reject) => {
       GM_xmlhttpRequest$1({
         url: getFullUrl(url, query),
         method,
         // GM_xmlhttpRequest需要手动设置Content-Type，不然默认是text/plain，后端无法识别
         headers: {
           "Content-Type": "application/json;charset=UTF-8",
-          ...headers
+          ...supplied,
+          ...authentication
         },
+        ...Object.keys(authentication).length ? { anonymous: true, redirect: "error" } : {},
         data: typeof body === "object" ? JSON.stringify(body) : body,
         timeout: 5e3,
         responseType: "json",
         // @ts-ignore
         onload(response) {
           const { status: statusCode } = response;
-          if (statusCode >= 200 && statusCode <= 300) {
+          if (statusCode >= 200 && statusCode < 300) {
             resolve({
               text: () => new Promise((resolve2) => resolve2(response.responseText)),
               json: () => new Promise((resolve2) => resolve2(response.response))
             });
           } else {
-            reject(response);
+            reject(responseError(response.responseText, statusCode));
           }
         },
         // @ts-ignore
-        onabort: (response) => reject(response),
+        onabort: () => reject(new Error("后端请求已取消")),
         // @ts-ignore
-        onerror: (response) => reject(response),
+        onerror: () => reject(new Error("无法连接后端服务")),
         // @ts-ignore
-        ontimeout: (response) => reject(response)
+        ontimeout: () => reject(new Error("后端请求超时"))
       });
     });
   }
@@ -1760,6 +1844,35 @@ var __publicField = (obj, key, value) => {
     }
   }
   const request = new Request();
+  function sessionCached(key2, request2) {
+    const storageKey = `welearn:session:v2:${key2}`;
+    let pending;
+    return () => {
+      if (pending)
+        return pending;
+      try {
+        const raw = sessionStorage.getItem(storageKey);
+        if (raw) {
+          const cached = JSON.parse(raw);
+          if ((cached == null ? void 0 : cached.version) === 2 && cached.complete === true) {
+            return Promise.resolve(cached.value);
+          }
+        }
+      } catch {
+      }
+      pending = Promise.resolve().then(request2).then((value) => {
+        try {
+          sessionStorage.setItem(storageKey, JSON.stringify({ version: 2, complete: true, value }));
+        } catch {
+        }
+        return value;
+      }, (error) => {
+        pending = void 0;
+        throw error;
+      });
+      return pending;
+    };
+  }
   function backendErrorToString(errorDetail) {
     return errorDetail ? `异常id : ${errorDetail.id}
 具体信息 : ${errorDetail.message}` : void 0;
@@ -1787,30 +1900,190 @@ var __publicField = (obj, key, value) => {
   function perSession(storageKey) {
     return function(target, propertyKey, descriptor) {
       const originalMethod = descriptor.value;
-      descriptor.value = function(...args) {
-        const hasChecked = sessionStorage.getItem(storageKey);
-        if (!hasChecked) {
-          const result = originalMethod.apply(this, args);
-          logger.debug(`${storageKey}未执行过，开始执行`);
-          sessionStorage.setItem(storageKey, (/* @__PURE__ */ new Date()).toISOString());
-          return result;
-        } else {
-          logger.debug(`${storageKey}已执行过，放弃执行`);
-          return Promise.resolve();
-        }
-      };
+      const cached = sessionCached(storageKey, () => originalMethod.call(target));
+      descriptor.value = cached;
       return descriptor;
     };
   }
+  const ID_FIELDS = { cid: "course_id", courseid: "course_id", sco: "sco_id", scoid: "sco_id", classid: "class_id", testid: "test_id", schooltestid: "school_test_id", ttid: "test_template_id", sheetid: "sheet_id", sttid: "student_test_id" };
+  const validId$1 = (value) => typeof value === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,159}$/.test(value);
+  const allowedHost = (url) => url.protocol === "https:" && ["welearn.sflep.com", "wetest.sflep.com", "centercourseware.sflep.com"].includes(url.hostname) && !url.username && !url.password && !url.port;
+  function captureProvenance(doc, href) {
+    var _a2, _b2, _c2;
+    const result = { version: 1, evidence: [] };
+    const add = (name, value, method) => {
+      const field = ID_FIELDS[name.replace(/[_-]/g, "").toLowerCase()];
+      if (field && validId$1(value) && result.evidence.length < 64 && !result.evidence.some((e2) => e2.field === field && e2.value === value && e2.method === method))
+        result.evidence.push({ field, value, method });
+    };
+    try {
+      const url = new URL(href);
+      if (!allowedHost(url))
+        return result;
+      const route = url.hash.split("?")[0];
+      result.page_url = url.origin + url.pathname + route;
+      for (const [key2, value] of url.searchParams)
+        add(key2, value, "url");
+      for (const [key2, value] of new URLSearchParams(url.hash.split("?")[1] || ""))
+        add(key2, value, "hash");
+    } catch {
+      return result;
+    }
+    for (const node2 of Array.from(((_a2 = doc == null ? void 0 : doc.querySelectorAll) == null ? void 0 : _a2.call(doc, "input[type=hidden]")) || [])) {
+      if (node2.closest(".xm_question_info,.xm_answer,.xm_ai_answer,.answer_errors,[data-welearn-helper],#welearn-helper,#eocs-helper"))
+        continue;
+      const value = node2.getAttribute("value");
+      add(node2.getAttribute("name") || "", value, "hidden");
+      add(node2.id, value, "hidden");
+    }
+    for (const name of Object.keys(ID_FIELDS)) {
+      for (const node2 of Array.from(((_b2 = doc == null ? void 0 : doc.querySelectorAll) == null ? void 0 : _b2.call(doc, `[data-${name}]`)) || []).slice(0, 10)) {
+        if (!node2.closest(".xm_question_info,.xm_answer,.xm_ai_answer,.answer_errors,[data-welearn-helper],#welearn-helper,#eocs-helper"))
+          add(name, node2.getAttribute(`data-${name}`), "attribute");
+      }
+    }
+    for (const script of Array.from(((_c2 = doc == null ? void 0 : doc.querySelectorAll) == null ? void 0 : _c2.call(doc, "head script:not([src])")) || []).slice(0, 30)) {
+      const text = (script.textContent || "").slice(0, 2e5);
+      const pattern = /(?:\b|["'])(cid|courseid|scoid|sco|classid|testid|schooltestid|ttid|sheetid|sttid)["']?\s*[:=]\s*(?:["']([A-Za-z0-9][A-Za-z0-9_.-]{0,159})["']|(\d+)(?=\s*[,;}]))/gi;
+      for (const match2 of text.matchAll(pattern))
+        add(match2[1], match2[2] || match2[3], "script-literal");
+    }
+    return result;
+  }
+  let hostContext;
+  function receiveHostProvenance(page, value) {
+    hostContext = { page, value };
+  }
+  function currentProvenance() {
+    const page = typeof location === "undefined" ? "" : location.href;
+    const own = captureProvenance(typeof document === "undefined" ? void 0 : document, page);
+    if ((hostContext == null ? void 0 : hostContext.page) === page) {
+      own.host_url = hostContext.value.page_url;
+      own.evidence = [...own.evidence, ...(hostContext.value.evidence || []).map((e2) => ({ ...e2, method: "host:" + e2.method }))].slice(0, 64);
+    }
+    return own;
+  }
+  function check$1(signal) {
+    if (signal == null ? void 0 : signal.aborted)
+      throw new Error("Exercise run cancelled");
+  }
+  function pause(signal) {
+    return new Promise((resolve, reject) => {
+      const done = () => {
+        signal == null ? void 0 : signal.removeEventListener("abort", cancel);
+        resolve();
+      };
+      const timer = setTimeout(done, 500);
+      const cancel = () => {
+        clearTimeout(timer);
+        signal == null ? void 0 : signal.removeEventListener("abort", cancel);
+        reject(new Error("Exercise run cancelled"));
+      };
+      signal == null ? void 0 : signal.addEventListener("abort", cancel, { once: true });
+      if (signal == null ? void 0 : signal.aborted)
+        cancel();
+    });
+  }
+  async function awaitAnswer(route, body, signal) {
+    var _a2;
+    check$1(signal);
+    const result = await request.post(route, { body });
+    let envelope = await result.json();
+    const deadline = Date.now() + 5e4;
+    for (; ; ) {
+      check$1(signal);
+      if (!envelope.status)
+        throw new Error(((_a2 = envelope.error) == null ? void 0 : _a2.message) || "Answer service failed");
+      const job = envelope.data;
+      if (job.status === "completed" || job.status === "missing") {
+        if (job.answer != null && (typeof job.answer !== "string" || job.answer.length > 2e4))
+          throw new Error("Invalid answer response");
+        return job;
+      }
+      if (job.status === "failed")
+        throw new Error(job.error || "AI answer failed");
+      if (!["queued", "running"].includes(job.status) || !job.id || !/^[a-f0-9-]{36}$/.test(job.id))
+        throw new Error("Invalid answer job");
+      if (Date.now() >= deadline)
+        throw new Error("Answer is still being generated; retry this page later");
+      await pause(signal);
+      check$1(signal);
+      envelope = await (await request.get(`/v2/ai/jobs/${job.id}`)).json();
+    }
+  }
+  const backendAnswerProvider = async (question, signal) => {
+    var _a2;
+    return ((_a2 = (await awaitAnswer("/v2/answer/", { question: { ...question, provenance: question.provenance || currentProvenance() }, allow_ai: true }, signal)).answer) == null ? void 0 : _a2.trim()) || void 0;
+  };
+  function referenceRoute(raw) {
+    const url = new URL(raw);
+    if (url.origin !== "https://centercourseware.sflep.com" || url.username || url.password)
+      throw new Error("Unsupported course origin");
+    const keep = (params) => {
+      const out = new URLSearchParams();
+      params.forEach((value, name) => {
+        if (/^(cid|courseid|sco|scoid|unit|lesson|page|itemid)$/i.test(name) && /^[\w.-]{1,160}$/.test(value))
+          out.append(name.toLowerCase(), value);
+      });
+      out.sort();
+      return out.toString() ? "?" + out.toString() : "";
+    };
+    const [hash2, query] = url.hash.split("?");
+    if (hash2 && !/^#[\w./%!-]*$/.test(hash2))
+      throw new Error("Unsupported course route");
+    return url.origin + url.pathname + keep(url.searchParams) + hash2 + keep(new URLSearchParams(query || ""));
+  }
+  backendAnswerProvider.collect = async (references, signal) => {
+    var _a2;
+    check$1(signal);
+    const records = references.map(({ kind, answer, question: { id, type, context, courseUrl } }) => ({ kind, answer, question: { id, type, context, courseUrl: referenceRoute(courseUrl) } }));
+    const response = await request.post("/collect/", { body: { course_references: records } });
+    const result = await response.json();
+    check$1(signal);
+    if (!result.status)
+      throw new Error(((_a2 = result.error) == null ? void 0 : _a2.message) || "Course reference collection failed");
+  };
+  function backendBankAnswer(questionKey2, signal) {
+    if (!/^[a-f0-9]{64}$/.test(questionKey2))
+      return Promise.reject(new Error("后端未提供有效的题目标识"));
+    return awaitAnswer("/v2/bank/answer/", { question_key: questionKey2, allow_ai: true }, signal);
+  }
+  async function completeBankAnswers(questions, signal) {
+    var _a2;
+    const results = [];
+    for (const question of questions) {
+      if (signal == null ? void 0 : signal.aborted)
+        throw new Error("题目查询已取消");
+      if (question.answer_text || question.answer_id || question.answer_text_gpt || ["conflict", "quarantined"].includes(question.answer_source || "")) {
+        results.push(question);
+        continue;
+      }
+      try {
+        const candidate = await backendBankAnswer(question.key || "", signal);
+        if (signal == null ? void 0 : signal.aborted)
+          throw new Error("题目查询已取消");
+        const answer = (_a2 = candidate.answer) == null ? void 0 : _a2.trim();
+        if (candidate.source === "ai_candidate")
+          results.push({ ...question, answer_text_gpt: answer, answer_version: candidate.answer_version, answer_source: "ai_candidate", ai_attempted: true });
+        else
+          results.push({ ...question, answer_text: answer, answer_version: candidate.answer_version || question.answer_version, answer_id: candidate.answer_id || void 0, answer_source: candidate.source });
+      } catch (error) {
+        if (signal == null ? void 0 : signal.aborted)
+          throw error;
+        results.push({ ...question, ai_error: error instanceof Error ? error.message : String(error) });
+      }
+    }
+    return results;
+  }
   var __defProp2 = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-  var __decorateClass = (decorators, target, key, kind) => {
-    var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc(target, key) : target;
+  var __decorateClass = (decorators, target, key2, kind) => {
+    var result = kind > 1 ? void 0 : kind ? __getOwnPropDesc(target, key2) : target;
     for (var i2 = decorators.length - 1, decorator; i2 >= 0; i2--)
       if (decorator = decorators[i2])
-        result = (kind ? decorator(target, key, result) : decorator(result)) || result;
+        result = (kind ? decorator(target, key2, result) : decorator(result)) || result;
     if (kind && result)
-      __defProp2(target, key, result);
+      __defProp2(target, key2, result);
     return result;
   };
   class WELearnAPI {
@@ -1824,10 +2097,10 @@ var __publicField = (obj, key, value) => {
       if (returnJson.status === false) {
         throw new Error(backendErrorToString(returnJson.error));
       } else {
-        for (const message of returnJson.data) {
+        const messages = returnJson.data.filter((message) => !message.startsWith("题库服务；AI 输出为候选答案"));
+        for (const message of messages)
           logger.info({ content: message });
-        }
-        await setValue("VERSION_INFO", returnJson.data);
+        await setValue("VERSION_INFO", messages);
       }
     }
     static async queryByTaskId({
@@ -1863,18 +2136,19 @@ var __publicField = (obj, key, value) => {
         return returnJson.data;
       }
     }
-    static async queryByDomString(domString) {
+    static async queryByDomString(domString, options = {}) {
       const response = await request.post("/query/", {
         body: {
           query_type: 2,
-          dom_string: domString
+          dom_string: domString,
+          provenance: currentProvenance()
         }
       });
       const returnJson = await response.json();
       if (returnJson.status === false) {
         throw new Error(backendErrorToString(returnJson.error));
       } else {
-        return returnJson.data;
+        return options.allowAI ? completeBankAnswers(returnJson.data, options.signal) : returnJson.data;
       }
     }
     static async collectAll({
@@ -1887,6 +2161,7 @@ var __publicField = (obj, key, value) => {
       sheet_id,
       stt_id
     }) {
+      var _a2;
       const response = await request.post("/collect/", {
         body: {
           task_id,
@@ -1896,37 +2171,15 @@ var __publicField = (obj, key, value) => {
           is_school_test,
           tt_id,
           sheet_id,
-          stt_id
+          stt_id,
+          provenance: currentProvenance()
         }
       });
       const returnJson = await response.json();
       if (returnJson.status === false) {
         throw new Error(backendErrorToString(returnJson.error));
       } else {
-        logger.info({
-          content: "当前页面答案收录成功，可以切换至下一页面，手动点击查询按钮上传，或者上传其它练习的答案"
-        });
-      }
-    }
-    static async upload(byUser = false) {
-      const response = await request.post("/upload/", {
-        body: {
-          url: location.href,
-          cookie: document.cookie
-        }
-      });
-      const returnJson = await response.json();
-      if (byUser) {
-        if (returnJson.status) {
-          logger.info({ content: "成功上传练习" });
-        } else {
-          logger.error({
-            content: {
-              message: "练习上传失败"
-            }
-          });
-          logger.debug(returnJson.error);
-        }
+        logger.info({ content: ((_a2 = returnJson.data) == null ? void 0 : _a2.collected) === 0 ? "本页没有新收录的答案。" : "收录成功。切换到下一页后，再点「上传答案」即可继续收录。" });
       }
     }
     static async getCourseCatalog() {
@@ -1957,14 +2210,333 @@ var __publicField = (obj, key, value) => {
     requestErrorHandler("答案收录失败")
   ], WELearnAPI, "collectAll", 1);
   __decorateClass([
-    perSession("HAS_UPLOAD")
-  ], WELearnAPI, "upload", 1);
-  __decorateClass([
     requestErrorHandler("课程目录获取失败"),
     perSession("HAS_GET_COURSE_CATALOG")
   ], WELearnAPI, "getCourseCatalog", 1);
+  const ANSWER_OVERLAYS = ".xm_question_info,.xm_answer,.xm_ai_answer,.answer_errors,[data-welearn-helper],#welearn-helper,#eocs-helper";
+  const pageWindow = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
+  function angularController(element, name) {
+    var _a2;
+    return (_a2 = pageWindow.angular) == null ? void 0 : _a2.element(element).controller(name);
+  }
+  function digest$1() {
+    var _a2;
+    const framework = pageWindow.angular;
+    const root2 = (_a2 = framework == null ? void 0 : framework.element(document.documentElement).injector()) == null ? void 0 : _a2.get("$rootScope");
+    if (root2 && !root2.$$phase)
+      root2.$digest();
+  }
+  function visible(element) {
+    return element.getClientRects().length > 0 && getComputedStyle(element).visibility !== "hidden";
+  }
+  function checkControl(element, signal) {
+    var _a2;
+    if (signal == null ? void 0 : signal.aborted)
+      throw new Error("Exercise run cancelled");
+    if (!(element == null ? void 0 : element.isConnected))
+      throw new Error("Answer control is missing or detached");
+    if ((_a2 = element.closest) == null ? void 0 : _a2.call(element, ANSWER_OVERLAYS))
+      throw new Error("Answer control belongs to a helper overlay");
+    if (element.disabled)
+      throw new Error("Answer control is disabled");
+  }
+  function validationTick(signal) {
+    return new Promise((resolve, reject) => {
+      const cancel = () => {
+        clearTimeout(timer);
+        signal == null ? void 0 : signal.removeEventListener("abort", cancel);
+        reject(new Error("Exercise run cancelled"));
+      };
+      const timer = setTimeout(() => {
+        signal == null ? void 0 : signal.removeEventListener("abort", cancel);
+        resolve();
+      }, 50);
+      signal == null ? void 0 : signal.addEventListener("abort", cancel, { once: true });
+      if (signal == null ? void 0 : signal.aborted)
+        cancel();
+    });
+  }
+  async function writeControl(element, value, signal) {
+    checkControl(element, signal);
+    const control = angularController(element, "ngModel");
+    element.focus();
+    if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) {
+      const prototype = element instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : element instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(prototype, "value").set.call(element, value);
+    } else if (element.hasAttribute("contenteditable")) {
+      element.textContent = value;
+    } else {
+      throw new Error(`Unsupported answer control: ${element.tagName}`);
+    }
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+    element.dispatchEvent(new Event("change", { bubbles: true }));
+    if (control) {
+      control.$setViewValue(value);
+      control.$commitViewValue();
+      control.$render();
+    }
+    element.blur();
+    digest$1();
+    const deadline = Date.now() + 5e3;
+    while ((control == null ? void 0 : control.$pending) && Object.keys(control.$pending).length) {
+      checkControl(element, signal);
+      if (Date.now() >= deadline)
+        throw new Error("Angular answer validation timed out");
+      await validationTick(signal);
+    }
+    checkControl(element, signal);
+    if (control && (control.$viewValue !== value || control.$valid !== true || control.$modelValue === void 0))
+      throw new Error("Angular did not accept the answer");
+    const rendered = element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement ? element.value : element.textContent;
+    if (rendered !== value)
+      throw new Error("Answer control did not retain the entered value");
+  }
+  const overlays = ANSWER_OVERLAYS;
+  const compact = (text) => (text || "").replace(/\s+/g, " ").trim();
+  function nativeText(node2) {
+    const copy2 = node2.cloneNode(true);
+    copy2.querySelectorAll(overlays).forEach((child) => child.remove());
+    return compact(copy2.textContent);
+  }
+  function inputState(control) {
+    return JSON.stringify([control.value, "checked" in control ? control.checked : null]);
+  }
+  function blankValues(answer, count2) {
+    let values;
+    if (/^\s*\[\s*"/.test(answer)) {
+      try {
+        values = JSON.parse(answer);
+      } catch {
+        throw new Error("填空答案列表格式不完整");
+      }
+    } else if (count2 > 1 && /^\s*1[.)、]\s*/.test(answer) && /[\r\n]/.test(answer)) {
+      const lines = answer.trim().split(/\r?\n/).filter((line2) => line2.trim());
+      values = lines.map((line2, i2) => {
+        const match2 = /^\s*(\d+)[.)、]\s*(.+)$/.exec(line2);
+        if (!match2 || Number(match2[1]) !== i2 + 1)
+          throw new Error("填空答案编号不连续");
+        return match2[2];
+      });
+    } else
+      values = count2 === 1 ? [answer] : answer.split("、");
+    if (!Array.isArray(values) || values.length !== count2 || values.some((value) => typeof value !== "string" || !value.trim()))
+      throw new Error("答案数量与填空数量不一致");
+    return values.map((value) => value.trim());
+  }
+  function fingerprint$1(item) {
+    const copy2 = item.cloneNode(true);
+    copy2.querySelectorAll(overlays + ",script,style").forEach((node2) => node2.remove());
+    copy2.querySelectorAll('textarea,[id^="spWordCount_"]').forEach((node2) => node2.textContent = "");
+    const attributes = (node2) => Array.from(node2.attributes).filter((a2) => ["id", "name", "type", "for", "form", "required", "readonly", "disabled", "maxlength", "multiple", "onclick", "oninput", "onchange"].includes(a2.name) || /^(?:data-)?ng-/.test(a2.name)).sort((a2, b2) => a2.name.localeCompare(b2.name)).map((a2) => [a2.name, a2.value]);
+    const controls = Array.from(copy2.querySelectorAll("input,textarea,select"));
+    const contract = (node2) => ({
+      tag: node2.tagName,
+      attributes: attributes(node2),
+      radioValue: node2.matches('input[type="radio"],input[type="checkbox"]') ? node2.getAttribute("value") : null,
+      options: node2.tagName === "SELECT" ? Array.from(node2.options).map((option) => {
+        var _a2;
+        return [option.value, compact(option.textContent), option.disabled, (_a2 = option.parentElement) == null ? void 0 : _a2.matches("optgroup[disabled]")];
+      }) : null
+    });
+    const groups = Array.from(copy2.querySelectorAll(".test_hov,.col-md-8,.test_sty_5")).map((group) => ({
+      role: ["test_hov", "col-md-8", "test_sty_5"].filter((name) => group.classList.contains(name)),
+      text: compact(group.textContent),
+      controls: Array.from(group.querySelectorAll("input,textarea,select")).map((node2) => controls.indexOf(node2))
+    }));
+    return JSON.stringify({
+      text: compact(copy2.textContent),
+      controls: controls.map(contract),
+      groups,
+      labels: Array.from(copy2.querySelectorAll("label")).map((label) => ({
+        text: compact(label.textContent),
+        for: label.htmlFor,
+        controls: Array.from(label.querySelectorAll("input,textarea,select")).map((node2) => controls.indexOf(node2))
+      })),
+      media: Array.from(copy2.querySelectorAll('audio,video,source,img,[data-soundsrc],a[href*="PlaySound"]')).map((node2) => ["src", "href", "data-soundsrc", "poster", "alt"].map((name) => node2.getAttribute(name))),
+      scopes: Array.from(copy2.querySelectorAll("[ng-controller],[data-ng-controller],[ng-repeat],[data-ng-repeat]")).map(attributes)
+    });
+  }
+  function nativeControls(item, selector2) {
+    return Array.from(item.querySelectorAll(selector2)).filter((node2) => !node2.closest(overlays));
+  }
+  function captureExamQuery(item) {
+    const original = fingerprint$1(item);
+    const controls = nativeControls(item, "input,textarea,select");
+    const inputs = controls.map(inputState);
+    return () => {
+      const now2 = nativeControls(item, "input,textarea,select");
+      if (fingerprint$1(item) !== original || now2.length !== controls.length || now2.some((node2, i2) => node2 !== controls[i2] || inputState(node2) !== inputs[i2]))
+        throw new Error("题目或输入已变化，本次查询已取消");
+    };
+  }
+  function usable(control) {
+    if (!control.isConnected || control.disabled || control.matches(":disabled") || "readOnly" in control && control.readOnly || control.closest("[hidden],[inert]"))
+      throw new Error("答题控件已失效、只读或不可用");
+    for (let node2 = control; node2; node2 = node2.parentElement) {
+      const style = node2.ownerDocument.defaultView.getComputedStyle(node2);
+      if (style.display === "none" || style.visibility === "hidden")
+        throw new Error("答题控件当前不可见");
+    }
+  }
+  function buildPlan(item, question, index2, total, answer) {
+    var _a2, _b2;
+    if (!answer.trim() || question.answer_source === "conflict")
+      throw new Error("没有可填写的确定答案");
+    const type = question.question_type;
+    if ([0, 1, 4].includes(type)) {
+      const groups = nativeControls(item, type === 1 ? ".col-md-4 .test_hov" : ".test_hov");
+      if (groups.length !== total || !groups[index2])
+        throw new Error("选择题数量与查询结果不一致");
+      const labels = nativeControls(groups[index2], "label");
+      const texts = labels.map((label) => nativeText(label).replace(/^\s*[A-Za-z]\)\s*/, ""));
+      if (!question.options || texts.length !== question.options.length || texts.length < 2 || texts.some((text, i2) => !text || text !== compact(question.options[i2])) || new Set(texts).size !== texts.length)
+        throw new Error("当前选项与查询结果不一致或存在歧义");
+      const target = texts.indexOf(compact(answer));
+      if (target < 0)
+        throw new Error("答案不对应当前选项文本");
+      const controls = labels.map((label) => {
+        const inputs = nativeControls(label, 'input[type="radio"]');
+        if (inputs.length !== 1)
+          throw new Error("选项缺少唯一原生单选控件");
+        return inputs[0];
+      });
+      if (!controls[0].name || controls.some((control) => control.name !== controls[0].name))
+        throw new Error("选项不属于同一单选题组");
+      const peers = Array.from(item.ownerDocument.querySelectorAll('input[type="radio"]')).filter((control) => control.name === controls[0].name && control.form === controls[0].form);
+      if (peers.length !== controls.length || peers.some((control) => !controls.includes(control)))
+        throw new Error("页面存在重名的其他单选题组");
+      return { controls, values: [String(target)], radio: true };
+    }
+    if ([3, 7, 8, 11].includes(type)) {
+      const controls = nativeControls(item, "input,textarea,select").filter((node2) => node2.id === question.question_id);
+      if (controls.length !== 1)
+        throw new Error("题目缺少唯一对应控件");
+      const control = controls[0];
+      if (type === 3) {
+        if (control.tagName !== "SELECT")
+          throw new Error("排序题控件类型不匹配");
+        const options = Array.from(control.options).filter((option) => compact(option.textContent) === compact(answer));
+        if (options.length !== 1 || options[0].disabled || !options[0].value || ((_a2 = options[0].parentElement) == null ? void 0 : _a2.matches("optgroup[disabled]")))
+          throw new Error("排序答案不对应唯一可用选项");
+        return { controls, values: [options[0].value] };
+      }
+      if (control.tagName !== "TEXTAREA" && !(control.tagName === "INPUT" && control.type === "text"))
+        throw new Error("文本题控件类型不匹配");
+      return { controls, values: [answer] };
+    }
+    if ([2, 5, 6].includes(type)) {
+      const controls = nativeControls(item, 'input[id^="txt_"]');
+      const numbered = controls.length > 0 && controls.every((control, i2) => control.id === `${question.question_id}_${i2 + 1}`);
+      const hashedBank = type === 2 && total === 1 && /^txt_[A-F0-9]{64}$/.test(question.question_id) && controls.every((control) => /^txt_\d+$/.test(control.id)) && new Set(controls.map((control) => control.id)).size === controls.length;
+      if (!controls.length || controls.some((control) => control.type !== "text") || !numbered && !hashedBank)
+        throw new Error("填空控件编号不完整或不连续");
+      let values = blankValues(answer, controls.length);
+      if (type === 2) {
+        const options = nativeControls(item, ".test_sty_5 span").map((node2) => /^\s*([A-Z])\)\s*(.+?)\s*$/.exec(nativeText(node2)));
+        if (!((_b2 = question.options) == null ? void 0 : _b2.length) || options.length !== question.options.length || options.some((match2, i2) => !match2 || match2[1] !== String.fromCharCode(65 + i2) || compact(match2[2]) !== compact(question.options[i2].replace(/^\s*[A-Z]\)\s*/, ""))))
+          throw new Error("当前词库与查询结果不一致");
+        const texts = options.map((match2) => compact(match2[2]));
+        if (new Set(texts).size !== texts.length)
+          throw new Error("词库存在重复选项");
+        values = values.map((value) => {
+          const text = compact(value);
+          const index22 = texts.indexOf(text);
+          const letterIndex = /^[A-Z]$/i.test(text) ? text.toUpperCase().charCodeAt(0) - 65 : -1;
+          if (letterIndex >= 0 && letterIndex < options.length) {
+            if (index22 >= 0 && index22 !== letterIndex)
+              throw new Error("答案在词项文本和选项字母之间存在歧义");
+            return text.toUpperCase();
+          }
+          if (index22 < 0)
+            throw new Error("填空答案不对应当前词库");
+          return String.fromCharCode(65 + index22);
+        });
+      }
+      return { controls, values };
+    }
+    throw new Error("此题型尚未验证控件绑定");
+  }
+  function createExamBindings(item, questions) {
+    const page = item.ownerDocument.location.href;
+    const part = item.ownerDocument.querySelector("#ulParts > li.active");
+    const original = fingerprint$1(item);
+    let busy = false;
+    const current = () => {
+      if (!item.isConnected || item.ownerDocument.location.href !== page || item.ownerDocument.querySelector("#ulParts > li.active") !== part || fingerprint$1(item) !== original)
+        throw new Error("题目页面已变化，请重新查询答案");
+    };
+    return questions.map((question, index2) => {
+      let captured;
+      let acceptedInputs = [];
+      const answer = question.answer_text || question.answer_text_gpt || "";
+      try {
+        current();
+        const candidate = buildPlan(item, question, index2, questions.length, answer);
+        candidate.controls.forEach(usable);
+        captured = candidate;
+        acceptedInputs = candidate.controls.map(inputState);
+      } catch {
+      }
+      return {
+        couldSolve: !!captured,
+        hasSolved: false,
+        async solveThis(text) {
+          if (!captured)
+            throw new Error("本题尚无可靠的控件绑定");
+          if (busy)
+            throw new Error("当前题组正在填写，请稍候");
+          current();
+          const plan = buildPlan(item, question, index2, questions.length, text);
+          if (plan.controls.some((control, i2) => control !== captured.controls[i2]))
+            throw new Error("答题控件已替换，请重新查询");
+          plan.controls.forEach(usable);
+          const expectedInputs = [...acceptedInputs];
+          const unchanged = (ownWrite = -1) => {
+            if (plan.controls.some((control, i2) => i2 !== ownWrite && inputState(control) !== expectedInputs[i2]))
+              throw new Error("输入已被用户或其他程序更改，检测到变化，请重新查询后再填写");
+          };
+          unchanged();
+          for (const [i2, control] of plan.controls.entries()) {
+            if (!plan.radio && control.hasAttribute("maxlength") && "maxLength" in control && control.maxLength >= 0 && plan.values[i2].length > control.maxLength)
+              throw new Error("答案超过输入框长度限制");
+          }
+          busy = true;
+          try {
+            if (plan.radio) {
+              const target = Number(plan.values[0]);
+              plan.controls[target].click();
+              digest$1();
+              current();
+              plan.controls.forEach(usable);
+              if (plan.controls.some((control, i2) => control.checked !== (i2 === target)))
+                throw new Error("页面没有接受选项点击");
+              const model = angularController(plan.controls[target], "ngModel");
+              if (model && (model.$valid !== true || model.$pending && Object.keys(model.$pending).length || model.$modelValue === void 0 || model.$modelValue !== model.$viewValue))
+                throw new Error("页面模型尚未接受选项");
+            } else {
+              for (const [i2, control] of plan.controls.entries()) {
+                current();
+                usable(control);
+                unchanged();
+                await writeControl(control, plan.values[i2]);
+                current();
+                usable(control);
+                unchanged(i2);
+                expectedInputs[i2] = inputState(control);
+              }
+              unchanged();
+            }
+            acceptedInputs = plan.controls.map(inputState);
+            return { filled: plan.radio ? 1 : plan.controls.length };
+          } finally {
+            busy = false;
+          }
+        }
+      };
+    });
+  }
   function isFinished() {
-    return !document.querySelector("#spSubmit");
+    return !document.querySelector("#spSubmit") && Array.from(document.querySelectorAll('[class*="answers_"] strong')).some((label) => !label.closest(overlays) && /^\s*(?:参考|正确)?答案\s*[:：]\s*$/.test(label.textContent || ""));
   }
   function getTaskId() {
     let isSchoolTest = false;
@@ -1985,14 +2557,13 @@ var __publicField = (obj, key, value) => {
     };
   }
   function getPartIndex() {
-    for (const [index2, element] of document.querySelectorAll("#ulParts > li").entries()) {
+    let index2 = void 0;
+    for (const [index22, element] of document.querySelectorAll("#ulParts > li").entries()) {
       if (element.classList.contains("active")) {
-        return index2 + 1;
+        return index22 + 1;
       }
     }
-    {
-      throw new Error("无法获取PartIndex");
-    }
+    return index2;
   }
   function getQuestionIndex(questionItemDiv) {
     const indexOfQuestions = [];
@@ -2002,17 +2573,23 @@ var __publicField = (obj, key, value) => {
     }
     return indexOfQuestions;
   }
-  async function querySingleQuestion(questionItemDiv) {
+  async function querySingleQuestion(questionItemDiv, signal, notices) {
     const domString = questionItemDiv.outerHTML;
-    const questionWithAnswers = await WELearnAPI.queryByDomString(domString);
+    const page = location.href;
+    const unchanged = captureExamQuery(questionItemDiv);
+    const current = () => {
+      if (signal.aborted || location.href !== page || !questionItemDiv.isConnected)
+        throw new Error("题目页面已变化，本次查询已取消");
+      unchanged();
+    };
+    current();
+    const questionWithAnswers = await WELearnAPI.queryByDomString(domString, { allowAI: store.userSettings.backendAnswers === true, signal });
+    current();
+    const bindings = createExamBindings(questionItemDiv, questionWithAnswers);
     for (const [index2, questionWithAnswer] of questionWithAnswers.entries()) {
-      let questionIndex = "_";
-      let questionIndexString = "_";
-      try {
-        questionIndex = getQuestionIndex(questionItemDiv)[index2] || "_";
-        questionIndexString = String(questionIndex).padStart(2, "0");
-      } catch (error) {
-      }
+      current();
+      const questionIndex = getQuestionIndex(questionItemDiv)[index2];
+      const questionIndexString = questionIndex ? questionIndex.padStart(2, "0") : "";
       const isListening = !!questionItemDiv.querySelector('a[href^="javascript:PlaySound"]');
       const replayButton = {
         children: "播放音频",
@@ -2034,25 +2611,42 @@ var __publicField = (obj, key, value) => {
         content: {
           order: `${questionIndexString}`,
           info: {
-            content: questionWithAnswer.answer_text ? "标答" : questionWithAnswer.answer_text_gpt ? "GPT" : "无答案"
+            content: questionWithAnswer.answer_text ? questionWithAnswer.answer_source === "client_reference_corroborated" ? "多人提供" : questionWithAnswer.answer_source === "reference_remapped" ? "按选项匹配" : "题库参考" : questionWithAnswer.answer_text_gpt ? "AI 参考" : "无答案"
           },
           answerText: questionWithAnswer.answer_text || questionWithAnswer.answer_text_gpt || "尚未收录答案",
           raw: {
             element: questionItemDiv
           },
-          solve: {
-            couldSolve: false,
-            hasSolved: false,
-            solveThis: (answerText) => {
-            }
-          }
+          solve: bindings[index2],
+          feedback: questionWithAnswer.key && /^[a-f0-9]{64}$/.test(questionWithAnswer.key) ? { key: questionWithAnswer.key, version: questionWithAnswer.answer_version, source: questionWithAnswer.answer_source } : void 0
         },
         action: isListening ? [replayButton] : void 0
       });
+      const error = questionWithAnswer.ai_error || "";
+      const notice = questionWithAnswer.answer_source === "conflict" ? "本题参考答案存在冲突，需核对后使用。" : /AI 补答次数已用完|题库访问/.test(error) && !/[<>]/.test(error) ? error : "";
+      if (notice && !notices.has(notice)) {
+        notices.add(notice);
+        logger.info({ content: notice });
+      }
       await sleep(CONSTANT.QUERY_INTERVAL);
     }
   }
+  let activeQuery;
   async function getAnswers() {
+    if (activeQuery)
+      return;
+    const controller = activeQuery = new AbortController();
+    const cancel = () => controller.abort();
+    window.addEventListener("pagehide", cancel, { once: true });
+    try {
+      await getCurrentAnswers(controller.signal);
+    } finally {
+      window.removeEventListener("pagehide", cancel);
+      if (activeQuery === controller)
+        activeQuery = void 0;
+    }
+  }
+  async function getCurrentAnswers(signal) {
     store.clearLogs(1);
     const { isSchoolTest, taskId } = getTaskId();
     if (isFinished()) {
@@ -2077,14 +2671,18 @@ var __publicField = (obj, key, value) => {
         logger.debug(e2);
       }
     } else {
-      const questionItemDivNodes = document.querySelectorAll(".itemDiv");
-      for (const [index2, questionItemDiv] of questionItemDivNodes.entries()) {
+      const notices = /* @__PURE__ */ new Set();
+      for (const questionItemDiv of document.querySelectorAll(".itemDiv")) {
+        if (signal.aborted || !questionItemDiv.isConnected)
+          break;
         try {
-          await querySingleQuestion(questionItemDiv);
+          await querySingleQuestion(questionItemDiv, signal, notices);
         } catch (error) {
           logger.debug(error);
         }
       }
+      if (!signal.aborted && document.querySelectorAll("#ulParts > li").length > 1)
+        logger.info({ content: "换到下一部分后，请再点一次「查询答案」。" });
     }
   }
   function hackPlaySound() {
@@ -2127,15 +2725,15 @@ var __publicField = (obj, key, value) => {
       checkPageReady();
     }
     logger.debug(`页面加载完成，耗时${elapsedTime}ms`);
-    notify$1();
+    notify();
   }
-  function notify$1() {
+  function notify() {
     logger.debug("页面加载完成，开始检测完成情况");
     const finished = isFinished();
     const recordId = `${Math.random()}`;
     logger.info({
       id: recordId,
-      content: (finished ? "检测到当前位于解析页面，点击本条消息右侧的上传按钮，以收录答案" : "检测到当前位于测试页面，点击本条消息右侧的查询按钮，以开始查询") + `<br />❗❗❗即使有多个part，也只需要点击一次，会自动按顺序${finished ? "上传" : "查询"}所有part的题目`,
+      content: finished ? "可以上传本页答案。" : "可以查询本页答案。",
       extra: void 0,
       action: [
         {
@@ -2147,7 +2745,7 @@ var __publicField = (obj, key, value) => {
         }
       ]
     });
-    if (store.userSettings.infiniteListening) {
+    if (typeof unsafeWindow !== "undefined" && store.userSettings.infiniteListening) {
       hackPlaySound();
       logger.debug("已开启无限听力");
     }
@@ -2156,9 +2754,6 @@ var __publicField = (obj, key, value) => {
     (async () => {
       await watcher();
     })();
-  }
-  if (location.href.includes(".sflep.com/student/course_info.aspx?")) {
-    WELearnAPI.upload();
   }
   const MANIFEST = [
     "https://centercourseware.sflep.com/new century college english secedition integration 2/unit_01/course/texta.html#c09175d4-f281-488f-83fe-87c6bcf2a2b6?nocache=0.6378400703106109",
@@ -2305,14 +2900,65 @@ var __publicField = (obj, key, value) => {
     //口语参考
     "et-sort"
   ];
+  function adjacentPublisherExample(element) {
+    var _a2;
+    if (!element.hasAttribute("notscored") || !element.hasAttribute("multiline"))
+      return "";
+    const group = element.parentElement;
+    let reference = group == null ? void 0 : group.nextElementSibling;
+    const fields = group == null ? void 0 : group.querySelectorAll("et-blank");
+    if (!group || (fields == null ? void 0 : fields.length) !== 1 || fields[0] !== element)
+      return "";
+    if ((reference == null ? void 0 : reference.tagName) === "ET-TOGGLE") {
+      const media = reference;
+      const tab = group.parentElement;
+      reference = media.nextElementSibling;
+      if (!group.matches(".answer-box") || !tab || !["TAB", "ET-TAB"].includes(tab.tagName) || media.parentElement !== tab || (reference == null ? void 0 : reference.parentElement) !== tab || media.querySelector("et-blank,et-choice,et-select,et-tof,et-matching,et-sort,et-checking"))
+        return "";
+      const tabFields = tab.querySelectorAll("et-blank");
+      const references = tab.querySelectorAll(".visible-box[visible-on-key]");
+      if (tabFields.length !== 1 || tabFields[0] !== element || references.length !== 1 || references[0] !== reference)
+        return "";
+    } else if (!group.hasAttribute("notscored"))
+      return "";
+    if (!(reference == null ? void 0 : reference.matches(".visible-box[visible-on-key]")))
+      return "";
+    const item = element.closest("et-item");
+    if (!item || reference.closest("et-item") !== item || reference.closest("et-tab") !== element.closest("et-tab"))
+      return "";
+    const allowed = /* @__PURE__ */ new Set(["DIV", "ET-STEM-INDEX", "P", "SPAN", "B", "I", "EM", "STRONG", "U", "BR"]);
+    if (Array.from(reference.querySelectorAll("*")).some((child) => !allowed.has(child.tagName)))
+      return "";
+    const entries = Array.from(reference.querySelectorAll("et-stem-index > .stem-index"));
+    if (entries.length)
+      return entries.map((entry) => {
+        var _a3;
+        return ((_a3 = entry.textContent) == null ? void 0 : _a3.replace(/\s+/g, " ").trim()) || "";
+      }).filter(Boolean).join("\n");
+    const inline = /* @__PURE__ */ new Set(["SPAN", "B", "I", "EM", "STRONG", "U", "BR"]);
+    if (Array.from(reference.querySelectorAll("*")).some((child) => !inline.has(child.tagName)))
+      return "";
+    return ((_a2 = reference.textContent) == null ? void 0 : _a2.replace(/\s+/g, " ").trim()) || "";
+  }
   function parseEt(dom) {
+    const rendered = parseRenderedEt();
+    if (rendered !== null) {
+      if (store.userSettings.showReference) {
+        for (const element of dom.querySelectorAll("et-reference")) {
+          if (inAnswerOverlay(element))
+            continue;
+          rendered.push({ element, type: "et-reference", text: element.innerHTML, index: rendered.length + 1 });
+        }
+      }
+      return rendered;
+    }
     let realAnswers = [];
     for (const answerType of ANSWER_TYPES) {
       let answers = dom.querySelectorAll(answerType);
       logger.debug(answers);
       let index2 = 1;
       for (const element of answers) {
-        const answer = parseAnswer$3(element);
+        const answer = parseAnswer$1(element);
         if (answer) {
           answer.index = index2;
           logger.debug(answer);
@@ -2321,9 +2967,151 @@ var __publicField = (obj, key, value) => {
         }
       }
     }
+    for (const answer of realAnswers) {
+      const siblings = realAnswers.filter((a2) => a2.element.tagName === answer.element.tagName);
+      answer.sourceTag = answer.element.tagName.toLowerCase();
+      answer.sourceOrder = siblings.indexOf(answer);
+      answer.sourceCount = siblings.length;
+    }
     return realAnswers;
   }
-  function parseAnswer$3(element) {
+  function meaningfulEtAnswer(text) {
+    return /^\s*\(?\s*(?:answers?\s+(?:will|may)\s+vary|open|students?'?\s+own\s+answers?)\.?\s*\)?\s*$/i.test(text) ? "" : text;
+  }
+  function parseRenderedEt() {
+    var _a2, _b2, _c2, _d, _e2;
+    if (!pageWindow.angular)
+      return null;
+    const elements = Array.from(document.querySelectorAll("et-blank,et-select,et-choice,et-tof,et-matching,et-sort,et-checking"));
+    if (!elements.length)
+      return null;
+    const answers = [];
+    for (const element of elements) {
+      if (inAnswerOverlay(element))
+        continue;
+      if (((_a2 = element.closest) == null ? void 0 : _a2.call(element, "et-tab[noprogress]")) && !visible(element))
+        continue;
+      const tag = element.tagName.toLowerCase();
+      const name = tag.replace(/-([a-z])/g, (_2, letter) => letter.toUpperCase());
+      const controller = angularController(element, name);
+      if (!controller)
+        throw new Error(`Course component is not ready: ${tag}`);
+      if ((controller.noInput || element.hasAttribute("noinput")) && !(tag === "et-blank" && optionBlankControls(element)))
+        continue;
+      let text = "";
+      if (tag === "et-checking") {
+        if (!visible(element))
+          continue;
+        if (Array.isArray(controller.info) && controller.info.length && typeof controller.isChosenX === "function" && typeof controller.isChosenY === "function") {
+          const selections = controller.info.map((_2, i2) => controller.isChosenX(i2) !== controller.isChosenY(i2) ? controller.isChosenX(i2) ? "yes" : "no" : "");
+          if (selections.every(Boolean))
+            text = selections.join(",");
+        }
+      }
+      if (tag === "et-blank")
+        text = String(((_b2 = controller.key) == null ? void 0 : _b2[0]) || "");
+      else if (tag === "et-select")
+        text = String(controller.key || "");
+      else if (tag === "et-tof")
+        text = String(((_c2 = controller.key) == null ? void 0 : _c2[0]) || "");
+      else if (tag === "et-choice" || tag === "et-sort")
+        text = (controller.key || []).map((n2) => n2 + 1).join(",");
+      else if (tag === "et-matching")
+        text = (controller.keys || []).flatMap((values, a2) => values.map((b2) => `${a2 + 1}-${b2 + 1}`)).join(",");
+      let example = "";
+      text = meaningfulEtAnswer(text);
+      if (tag === "et-blank") {
+        const judgment = correctionJudgment(element);
+        if (judgment === "t" && !text.trim())
+          continue;
+        if (judgment === "f" && ((_d = controller.key) == null ? void 0 : _d.length) === 1) {
+          const reference = element.querySelector(".key");
+          if (reference == null ? void 0 : reference.querySelector("del")) {
+            const corrected = reference.cloneNode(true);
+            corrected.querySelectorAll("del,script,style").forEach((node2) => node2.remove());
+            text = ((_e2 = corrected.textContent) == null ? void 0 : _e2.replace(/\s+/g, " ").trim()) || text;
+          }
+        }
+        if (!text.trim()) {
+          example = meaningfulEtAnswer(adjacentPublisherExample(element));
+          text = example;
+        }
+      }
+      answers.push({ element, text, index: answers.length + 1, type: tag === "et-blank" && element.querySelector("textarea") ? "et-textarea" : tag, answerSource: example ? "publisher-example" : void 0, matchingKey: tag === "et-matching" ? text : void 0, needsAnswer: !text.trim() });
+    }
+    return answers;
+  }
+  function unusedChoiceBlank(answer, answers) {
+    var _a2, _b2;
+    if (!["et-blank", "et-textarea"].includes(answer.type) || ((_a2 = answer.text) == null ? void 0 : _a2.trim()) || !answer.element.hasAttribute("noprogress"))
+      return false;
+    const element = answer.element;
+    const choice = element.closest("et-choice");
+    const row = element.closest("li");
+    if (!choice || !row || row.closest("et-choice") !== choice)
+      return false;
+    const blanks = row.querySelectorAll("et-blank");
+    if (blanks.length !== 1 || blanks[0] !== element)
+      return false;
+    const rows = Array.from(choice.querySelectorAll("li")).filter((item) => item.closest("et-choice") === choice);
+    const index2 = rows.indexOf(row);
+    const parents = answers.filter((item) => item.type === "et-choice" && item.element === choice);
+    if (index2 < 0 || parents.length !== 1 || !((_b2 = parents[0].text) == null ? void 0 : _b2.trim()))
+      return false;
+    const values = parents[0].text.trim().split(",").map((value) => {
+      const token2 = value.trim();
+      return /^\d+$/.test(token2) ? Number(token2) - 1 : /^[a-z]$/i.test(token2) ? token2.toUpperCase().charCodeAt(0) - 65 : NaN;
+    });
+    return values.every((value) => Number.isInteger(value) && value >= 0 && value < rows.length) && new Set(values).size === values.length && !values.includes(index2);
+  }
+  function correctionJudgment(element) {
+    var _a2;
+    if (!["block", "notscored"].every((name) => element.hasAttribute(name)))
+      return;
+    if (!element.hasAttribute("noprogress")) {
+      const item = element.closest("et-item");
+      const directions = item ? Array.from(item.querySelectorAll("et-direction")).filter((direction) => direction.closest("et-item") === item) : [];
+      if (directions.length !== 1 || !/\bcorrect\s+(?:the\s+)?false\s+(?:sentences|statements)\b/i.test(directions[0].textContent || ""))
+        return;
+    }
+    const row = element.closest("li");
+    const judgments = row == null ? void 0 : row.querySelectorAll("et-tof");
+    const blanks = row == null ? void 0 : row.querySelectorAll("et-blank");
+    if ((judgments == null ? void 0 : judgments.length) !== 1 || (blanks == null ? void 0 : blanks.length) !== 1 || blanks[0] !== element)
+      return;
+    const key2 = (_a2 = angularController(judgments[0], "etTof")) == null ? void 0 : _a2.key;
+    return Array.isArray(key2) && key2.length === 1 ? String(key2[0]).trim().toLowerCase() : void 0;
+  }
+  function optionBlankControls(element) {
+    const target = element.querySelector('span.blank[ng-bind="blank.value"][tabindex]');
+    const item = element.closest("et-item");
+    if (!target || !visible(target) || !item)
+      return null;
+    const banks = Array.from(item.querySelectorAll("et-options")).filter((bank) => {
+      var _a2, _b2;
+      if (inAnswerOverlay(bank))
+        return false;
+      if (visible(bank))
+        return true;
+      const controller = angularController(bank, "etOptions");
+      return (((_a2 = bank.classList) == null ? void 0 : _a2.contains("hidden")) || ((_b2 = bank.hasAttribute) == null ? void 0 : _b2.call(bank, "hidden"))) && typeof (controller == null ? void 0 : controller.pickerVisible) === "boolean" && typeof controller.closePicker === "function" && typeof controller.toggle === "function";
+    });
+    if (banks.length !== 1)
+      return null;
+    const allOptions = Array.from(banks[0].querySelectorAll("[option][ng-click]")).filter((option) => !inAnswerOverlay(option));
+    const visibleOptions = allOptions.filter(visible);
+    const popup = !visible(banks[0]) || allOptions.length > 0 && visibleOptions.length === 0;
+    if (popup) {
+      const controller = angularController(banks[0], "etOptions");
+      if (typeof (controller == null ? void 0 : controller.pickerVisible) !== "boolean" || typeof controller.closePicker !== "function" || typeof controller.toggle !== "function")
+        return null;
+    }
+    const options = popup ? allOptions : visibleOptions;
+    return options.length ? { target, bank: banks[0], options, popup } : null;
+  }
+  function parseAnswer$1(element) {
+    if (inAnswerOverlay(element))
+      return;
     let tag = element.tagName.toLowerCase();
     let answerText = "";
     switch (tag) {
@@ -2331,6 +3119,8 @@ var __publicField = (obj, key, value) => {
         answerText = element.getAttribute("key");
         break;
       case "et-blank":
+        if (element.hasAttribute("noinput"))
+          return;
         if (isRepeat(element))
           return;
         answerText = element.textContent.split("|")[0];
@@ -2347,11 +3137,8 @@ var __publicField = (obj, key, value) => {
         }
         break;
       case "et-choice":
-        if (isRepeat(element)) {
-          if (element.hasAttribute("inline")) {
-            return;
-          }
-        }
+        if (isRepeat(element))
+          return;
         answerText = element.getAttribute("key");
         break;
       case "et-matching":
@@ -2369,281 +3156,543 @@ var __publicField = (obj, key, value) => {
         break;
     }
     return {
-      text: answerText,
+      text: tag === "et-reference" ? answerText : meaningfulEtAnswer(answerText || ""),
       type: tag,
       element
     };
   }
   function isRepeat(answerNode) {
-    let parentElement = answerNode, parentTag;
-    let webFlag = 0;
-    let mobileFlag = 0;
-    try {
-      for (let i2 = 0; i2 < 9; i2++) {
-        if (i2 !== 0) {
-          parentElement = parentElement.parentElement;
-        }
-        parentTag = parentElement.tagName;
-        if (parentTag == "ET-MOBILE-ONLY")
-          mobileFlag++;
-        if (parentTag == "ET-WEB-ONLY")
-          webFlag++;
-      }
-    } catch (error) {
-    } finally {
-      if (webFlag && mobileFlag) {
-        if (webFlag > 1) {
-          return true;
-        } else {
-          return false;
-        }
-      } else if (webFlag) {
-        return true;
-      } else {
-        return false;
-      }
+    return answerNode.closest("et-mobile-only") !== null;
+  }
+  function inAnswerOverlay(element) {
+    var _a2;
+    return !!((_a2 = element.closest) == null ? void 0 : _a2.call(element, ANSWER_OVERLAYS));
+  }
+  const inOverlay = (element) => {
+    var _a2;
+    return !!((_a2 = element.closest) == null ? void 0 : _a2.call(element, ANSWER_OVERLAYS));
+  };
+  function questionFor(answer) {
+    if (inOverlay(answer.element))
+      throw new Error("Answer control belongs to a helper overlay");
+    if (answer.element.isConnected && answer.element.ownerDocument === document)
+      return answer.element;
+    const tag = answer.sourceTag || (answer.type === "et-textarea" ? "et-blank" : answer.type);
+    const all = Array.from(document.querySelectorAll(tag)).filter((e2) => !inOverlay(e2)).filter((e2) => !e2.hasAttribute("noinput") || tag === "et-blank" && optionBlankControls(e2));
+    if (answer.element.id) {
+      const identified = all.filter((e2) => e2.id === answer.element.id);
+      if (identified.length === 1)
+        return identified[0];
     }
-  }
-  function ready_in(element) {
-    $(element).trigger("click").trigger("focus").trigger("keydown").trigger("input");
-  }
-  function event_trigger(element) {
-    $(element).trigger("keyup").trigger("change").trigger("blur");
-    try {
-      angular.element(element).triggerHandler("hover");
-      angular.element(element).triggerHandler("keyup");
-      angular.element(element).triggerHandler("blur");
-    } catch (error) {
+    const sourceIndex = answer.element.getAttribute("et-index");
+    if (sourceIndex) {
+      const identified = all.filter((e2) => e2.getAttribute("et-index") === sourceIndex);
+      if (identified.length === 1)
+        return identified[0];
     }
+    const canonical = all.filter((e2) => !isRepeat(e2));
+    const candidates = canonical.length === answer.sourceCount ? canonical : all;
+    if (candidates.length !== answer.sourceCount)
+      throw new Error(`Question mapping mismatch for ${tag}: expected ${answer.sourceCount}, got ${candidates.length}`);
+    const element = candidates[answer.sourceOrder];
+    if (!element)
+      throw new Error(`Missing ${tag} question ${answer.sourceOrder}`);
+    return element;
   }
-  async function solveEt(answers) {
-    const tofOnPaper = document.querySelectorAll("et-tof span.controls span");
-    let tofOrder = 0;
-    const blankOnPaper = document.querySelectorAll("et-blank span.blank");
-    const textareaOnPaper = document.querySelectorAll(
-      'et-blank textarea[ng-model="blank.value"]'
-    );
-    let blankOrder = 0;
-    let textareaOrder = 0;
-    const selectOnPaper = document.querySelectorAll("et-select div");
-    let selectOrder = 0;
-    const optionOnPaper = document.querySelectorAll("et-choice li");
-    const optionSpanOnPaper = document.querySelectorAll("et-choice span");
-    let liOrder = 0;
-    let spanOrder = 0;
-    let optionOrder = 0;
+  async function matchLines(element, key2, signal) {
+    const pairs = key2.split(",").map((pair) => pair.trim().split("-").map((n2) => Number(n2) - 1));
+    const deadline = Date.now() + 5e3;
+    while (!element.querySelector('circle[data-circle="A"]') && Date.now() < deadline)
+      await sleep(100);
+    for (const [a2, b2] of pairs) {
+      if (signal == null ? void 0 : signal.aborted)
+        throw new Error("Exercise run cancelled");
+      if (!Number.isInteger(a2) || !Number.isInteger(b2))
+        throw new Error("Invalid matching key");
+      const from2 = element.querySelector(`circle[data-circle="A"][data-index="${a2}"]`);
+      const to = element.querySelector(`circle[data-circle="B"][data-index="${b2}"]`);
+      if (!from2 || !to)
+        throw new Error("Matching endpoints not ready");
+      const p2 = from2.getBoundingClientRect(), q2 = to.getBoundingClientRect();
+      from2.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, clientX: p2.x + p2.width / 2 || 1, clientY: p2.y + p2.height / 2 || 1 }));
+      to.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: q2.x + q2.width / 2 || 1, clientY: q2.y + q2.height / 2 || 1 }));
+    }
+    digest$1();
+    const controller = angularController(element, "etMatching");
+    if (!controller || pairs.some(([a2, b2]) => {
+      var _a2;
+      return !((_a2 = controller.answers[a2]) == null ? void 0 : _a2.includes(b2));
+    }))
+      throw new Error("Matching model did not accept the connections");
+  }
+  async function solveEt(answers, signal) {
+    var _a2, _b2, _c2;
+    answers = answers.filter((answer) => !unusedChoiceBlank(answer, answers));
+    const unresolved = [];
     for (const answer of answers) {
       await sleep(store.userSettings.solveInterval);
-      switch (answer.type) {
-        case "et-tof":
-          let tofOption = void 0;
-          switch (answer.text) {
-            case "t":
-            case "T":
-              tofOption = 2 * tofOrder;
-              break;
-            case "f":
-            case "F":
-              tofOption = 2 * tofOrder + 1;
-              break;
-            default:
-              throw new Error("tof解答出错");
-          }
-          tofOnPaper[tofOption].click();
-          tofOrder++;
-          break;
-        case "et-blank":
-          ready_in(blankOnPaper[blankOrder]);
-          blankOnPaper[blankOrder].textContent = answer.text;
-          event_trigger(blankOnPaper[blankOrder]);
-          blankOrder++;
-          break;
-        case "et-textarea":
-          if (answer.text.length) {
-            ready_in(textareaOnPaper[textareaOrder]);
-            textareaOnPaper[textareaOrder].textContent = answer.text;
-            textareaOnPaper[textareaOrder].value = answer.text;
-            event_trigger(textareaOnPaper[textareaOrder]);
-          }
-          textareaOrder++;
-          break;
-        case "et-select":
-          const watchedElement = selectOnPaper[selectOrder].querySelector("select");
-          watchedElement.value = `choice${answer.text}`;
-          watchedElement.dispatchEvent(new Event("change"));
-          selectOrder++;
-          break;
-        case "et-choice":
-          let targetOption, options, optionCount;
-          let spanFlag = false;
-          try {
-            options = answer.text.split(",");
-          } catch (error) {
-            options = ["1"];
-          }
-          logger.debug(options);
-          if (!(optionCount = answer.element.querySelectorAll("li").length)) {
-            optionCount = answer.element.querySelectorAll("span").length;
-            if (optionCount) {
-              spanFlag = true;
-              optionOrder = spanOrder;
-            } else {
-              optionCount = 4;
-            }
-          } else {
-            optionOrder = liOrder;
-          }
-          for (let option of options) {
-            if (isNaN(parseInt(option))) {
-              targetOption = optionCount * optionOrder + option.toUpperCase().charCodeAt() - 65;
-            } else {
-              targetOption = optionCount * optionOrder + parseInt(option) - 1;
-            }
-            logger.debug(
-              `题号${optionOrder} span${spanOrder} 选项${targetOption} 选项数${optionCount}`
-            );
-            if (spanFlag && optionCount) {
-              try {
-                optionSpanOnPaper[targetOption].click();
-              } catch (error) {
-                optionOnPaper[targetOption].click();
-              }
-            } else {
-              optionOnPaper[targetOption].click();
-            }
-          }
-          if (spanFlag) {
-            spanOrder++;
-          } else {
-            liOrder++;
-          }
-          optionOrder++;
-          break;
-        case "et-matching":
-          for (let matchingOrder = 0; matchingOrder < answer.element.getAttribute("key").split(",").length; matchingOrder++) {
-            await sleep(store.userSettings.solveInterval);
-            let targetCircle = answer.element.getAttribute("key").split(",")[matchingOrder].split("-")[1] - 1;
-            let x1 = leftCircles[matchingOrder].getAttribute("cx");
-            let y1 = leftCircles[matchingOrder].getAttribute("cy");
-            let x2 = rightCircles[targetCircle].getAttribute("cx");
-            let y2 = rightCircles[targetCircle].getAttribute("cy");
-            lineElements[matchingOrder].innerHTML = `
-                    <line 
-                        ng-class="{incorrect:!matching.isKey($parent.$index,b)}"
-                        ng-click="matching.removeLine($parent.$index, b)" 
-                        ng-repeat="b in cb track by $index" 
-                        ng-attr-x1="{{matching.circles.xA}}"
-                        ng-attr-x2="{{matching.circles.xB}}" 
-                        ng-attr-y1="{{matching.circles.A[$parent.$index]}}" 
-                        ng-attr-y2="{{matching.circles.B[b]}}"
-                        x1="${x1}" 
-                        x2="${x2}" 
-                        y1="${y1}" 
-                        y2="${y2}" 
-                        class=""
-                    ></line>`;
-          }
-          break;
+      if (signal == null ? void 0 : signal.aborted)
+        throw new Error("Exercise run cancelled");
+      if (answer.type === "et-reference")
+        continue;
+      const element = questionFor(answer);
+      const text = (_a2 = answer.text) == null ? void 0 : _a2.trim();
+      if (!text) {
+        unresolved.push(answer);
+        continue;
       }
-    }
-  }
-  function parseManifest(dom) {
-    let realAnswers = [];
-    let answers = dom.querySelectorAll("correctResponse value");
-    logger.debug(answers);
-    let index2 = 1;
-    for (const element of answers) {
-      const answerArray = parseAnswer$2(element, dom);
-      for (const answer of answerArray) {
-        if (answer) {
-          answer.index = index2;
-          logger.debug(answer);
-          realAnswers.push(answer);
+      if (answer.type === "et-blank" || answer.type === "et-textarea") {
+        const input = element.querySelector("textarea[ng-model],input[ng-model],[contenteditable][ng-model]");
+        if (input) {
+          await writeControl(input, text, signal);
+          if (input.hasAttribute("contenteditable")) {
+            input.dispatchEvent(new Event("keyup", { bubbles: true }));
+            digest$1();
+          }
+        } else {
+          const binding = optionBlankControls(element);
+          const controller = angularController(element, "etBlank");
+          const normalize2 = (value) => value.replace(/\s+/g, " ").trim();
+          const matches2 = (binding == null ? void 0 : binding.options.filter((option2) => normalize2(option2.textContent || "") === normalize2(text))) || [];
+          if (!binding || !controller || matches2.length !== 1)
+            throw new Error("Word-bank answer control is missing or ambiguous");
+          if (normalize2(String(controller.value || "")) === normalize2(text) && normalize2(binding.target.textContent || "") === normalize2(text))
+            continue;
+          binding.target.focus();
+          binding.target.click();
+          digest$1();
+          const bank = angularController(binding.bank, "etOptions");
+          if (!element.id || !bank || bank.currentFocus !== element.id)
+            throw new Error("Word bank did not focus the intended blank");
+          if (signal == null ? void 0 : signal.aborted)
+            throw new Error("Exercise run cancelled");
+          let option = matches2[0];
+          if (binding.popup) {
+            const pickers = Array.from(document.querySelectorAll(".optionsPicker")).filter((element2) => !inOverlay(element2) && visible(element2));
+            if (!bank.pickerVisible || pickers.length !== 1)
+              throw new Error("Word-bank picker is missing or ambiguous");
+            const options = Array.from(pickers[0].querySelectorAll("[option][ng-click]")).filter((element2) => !inOverlay(element2) && visible(element2));
+            const signature = (items) => JSON.stringify(items.map((item) => normalize2(item.textContent || "")));
+            if (signature(options) !== signature(binding.options))
+              throw new Error("Word-bank picker does not match the intended question");
+            const candidates = options.filter((item) => normalize2(item.textContent || "") === normalize2(text));
+            if (candidates.length !== 1)
+              throw new Error("Word-bank picker answer is ambiguous");
+            option = candidates[0];
+          }
+          option.click();
+          digest$1();
+          if (normalize2(String(controller.value || "")) !== normalize2(text) || normalize2(binding.target.textContent || "") !== normalize2(text))
+            throw new Error("Word-bank model did not accept the answer");
         }
-        index2++;
+      } else if (answer.type === "et-checking") {
+        const controller = angularController(element, "etChecking");
+        const choices = text.toLowerCase().split(",").map((value) => value.trim());
+        if (!controller || !Array.isArray(controller.info) || !controller.info.length || choices.length !== controller.info.length || choices.some((value) => !["yes", "no"].includes(value)) || typeof controller.isChosenX !== "function" || typeof controller.isChosenY !== "function")
+          throw new Error("Self-assessment requires one explicit yes/no choice per row");
+        const yes = Array.from(element.querySelectorAll(`[ng-click="checking.select('x'+$index,'x',$index,true)"]`)).filter(visible);
+        const no = Array.from(element.querySelectorAll(`[ng-click="checking.select('y'+$index,'y',$index,true)"]`)).filter(visible);
+        if (yes.length !== choices.length || no.length !== choices.length)
+          throw new Error("Self-assessment row mapping is missing or ambiguous");
+        for (let index2 = 0; index2 < choices.length; index2++) {
+          if (signal == null ? void 0 : signal.aborted)
+            throw new Error("Exercise run cancelled");
+          const positive = choices[index2] === "yes";
+          const chosen = () => positive ? controller.isChosenX(index2) : controller.isChosenY(index2);
+          const opposite = () => positive ? controller.isChosenY(index2) : controller.isChosenX(index2);
+          const control = positive ? yes[index2] : no[index2];
+          if (!chosen()) {
+            control.click();
+            digest$1();
+          }
+          if (!chosen() || opposite() || !control.classList.contains("chosen"))
+            throw new Error("Self-assessment model did not accept the choice");
+        }
+      } else if (answer.type === "et-select") {
+        const input = element.querySelector("select");
+        if (!input)
+          throw new Error("Select control missing");
+        const value = text.startsWith("choice") ? text : `choice${text}`;
+        if (!Array.from(input.options).some((o2) => o2.value === value))
+          throw new Error("Select answer not found");
+        await writeControl(input, value, signal);
+      } else if (answer.type === "et-tof") {
+        const controller = angularController(element, "etTof");
+        if (!controller || !/^[tf]$/i.test(text))
+          throw new Error("Unsupported true/false answer");
+        const choose = controller.chose || controller.choose;
+        if (typeof choose !== "function")
+          throw new Error("True/false selection method missing");
+        choose.call(controller, text.toLowerCase());
+        digest$1();
+        if (((_b2 = controller.value) == null ? void 0 : _b2[0]) !== text.toLowerCase())
+          throw new Error("True/false model did not accept answer");
+      } else if (answer.type === "et-choice") {
+        const wanted = text.split(",").map((s2) => {
+          const token2 = s2.trim();
+          return /^[1-9]\d*$/.test(token2) ? Number(token2) - 1 : /^[a-z]$/i.test(token2) ? token2.toUpperCase().charCodeAt(0) - 65 : NaN;
+        });
+        const controller = angularController(element, "etChoice");
+        const count2 = Array.from(element.querySelectorAll("li")).filter((option) => !inOverlay(option)).length || Array.from(element.querySelectorAll(".wrapper > span")).filter((option) => !inOverlay(option)).length;
+        if (!controller || !Array.isArray(controller.value) || typeof controller.select !== "function" || typeof controller.isChosen !== "function" || wanted.some((n2) => !Number.isInteger(n2) || n2 < 0 || n2 >= count2) || new Set(wanted).size !== wanted.length || controller.multiple !== true && wanted.length !== 1)
+          throw new Error("Choice answer is invalid or out of range");
+        for (const n2 of [...controller.value])
+          if (!wanted.includes(n2))
+            controller.select(n2);
+        for (const n2 of wanted)
+          if (!controller.isChosen(n2))
+            controller.select(n2);
+        digest$1();
+        if (controller.value.length !== wanted.length || wanted.some((n2) => !controller.value.includes(n2) || !controller.isChosen(n2)))
+          throw new Error("Choice model did not accept the answer");
+      } else if (answer.type === "et-matching") {
+        await matchLines(element, answer.matchingKey || answer.element.getAttribute("key") || "", signal);
+      } else if (answer.type === "et-sort") {
+        const controller = angularController(element, "etSort");
+        const wanted = text.split(",").map((n2) => /^\d+$/.test(n2.trim()) ? Number(n2.trim()) - 1 : NaN);
+        const items = Array.from(element.querySelectorAll("et-sort-item"));
+        if (!controller || !items.length || wanted.length !== items.length || new Set(wanted).size !== items.length || wanted.some((n2) => !Number.isInteger(n2) || n2 < 0 || n2 >= items.length))
+          throw new Error("Invalid sorting answer");
+        const wrapper = items[0].parentElement;
+        const identities = items.map((item) => item.getAttribute("index"));
+        if (!wrapper || !element.contains(wrapper) || !wrapper.matches(".wrapper, .sort-wrapper") || items.some((item) => item.parentElement !== wrapper) || identities.some((id) => id === null || !/^\d+$/.test(id) || Number(id) >= items.length) || new Set(identities.map(Number)).size !== items.length)
+          throw new Error("Sorting item identity mismatch");
+        const jquery = pageWindow.jQuery;
+        if (typeof ((_c2 = jquery == null ? void 0 : jquery.fn) == null ? void 0 : _c2.sortable) !== "function")
+          throw new Error("Native sortable unavailable");
+        const sortable = jquery(wrapper);
+        const instance = sortable.sortable("instance");
+        const update = instance && sortable.sortable("option", "update");
+        if (typeof update !== "function")
+          throw new Error("Native sorting update callback unavailable");
+        const byIndex = new Map(items.map((item) => [Number(item.getAttribute("index")), item]));
+        for (const n2 of wanted)
+          wrapper.appendChild(byIndex.get(n2));
+        update.call(wrapper, jquery.Event("sortupdate"), { item: jquery(byIndex.get(wanted[0])) });
+        sortable.sortable("refresh");
+        if (!Array.isArray(controller.value) || controller.value.join(",") !== wanted.join(",") || Array.from(wrapper.querySelectorAll("et-sort-item")).map((e2) => e2.getAttribute("index")).join(",") !== wanted.join(","))
+          throw new Error("Sorting model did not accept the answer");
+      } else {
+        unresolved.push(answer);
       }
     }
-    return realAnswers;
+    return { filled: answers.filter((a2) => a2.type !== "et-reference").length - unresolved.length, unresolved };
   }
-  function parseAnswer$2(element, dom) {
-    let answerText = "";
-    let answerType = "";
-    let returnAnswers = [];
-    let identifier2 = element.textContent;
-    if (identifier2.length == 36) {
-      answerType = "choice";
-      let selector = `[identifier="${identifier2}"]`;
-      try {
-        answerText = dom.querySelector(selector).textContent;
-      } catch (error) {
-        answerText = element.textContent;
-      }
-      returnAnswers.push({
-        text: answerText,
-        type: answerType,
-        element,
-        identifier: identifier2
+  const normalized = (text) => (text || "").replace(/\s+/g, " ").trim();
+  const openMarker = (text) => /^\(?\s*(?:open\.?|answers? (?:may|will) vary\.?)\s*\)?$/i.test(text.trim());
+  function referenceParts(raw) {
+    const grouped = raw.includes(",") && (raw.length < 25 || raw.includes(" ,"));
+    const parts = (grouped ? raw.split(",") : [raw]).map((part) => {
+      if (openMarker(part))
+        return "";
+      if (part.trim() === "/")
+        return "/";
+      const variants = part.split("/").map((value) => value.trim());
+      if (variants.some((value) => !value))
+        return void 0;
+      return grouped ? variants[variants.length - 1] : variants[0];
+    });
+    return parts.some((part) => part === void 0 || part.includes("、")) ? void 0 : parts;
+  }
+  function fingerprint(root2) {
+    const copy2 = root2.cloneNode(true);
+    copy2.querySelectorAll("script,style," + ANSWER_OVERLAYS).forEach((node2) => node2.remove());
+    copy2.querySelectorAll("input,textarea").forEach((node2) => {
+      node2.textContent = "";
+    });
+    return JSON.stringify([normalized(copy2.textContent), Array.from(copy2.querySelectorAll("input,textarea,select,label")).map((node2) => [node2.tagName, node2.id, node2.getAttribute("type"), node2.getAttribute("name"), node2.getAttribute("for")])]);
+  }
+  function parseManifest(dom, live = document) {
+    var _a2, _b2, _c2, _d, _e2, _f, _g;
+    const root2 = live.querySelector("#divTest .pattern");
+    const page = location.href;
+    const signature = root2 && fingerprint(root2);
+    const controls = root2 ? Array.from(root2.querySelectorAll("input,textarea,select")).filter((node2) => !node2.closest(ANSWER_OVERLAYS)) : [];
+    const indexIds = () => {
+      const ids2 = /* @__PURE__ */ new Map();
+      live.querySelectorAll("[id]").forEach((node2) => ids2.set(node2.id, [...ids2.get(node2.id) || [], node2]));
+      return ids2;
+    };
+    const ids = indexIds();
+    const byId = (id) => {
+      var _a3;
+      return ((_a3 = ids.get(id)) == null ? void 0 : _a3.length) === 1 && (root2 == null ? void 0 : root2.contains(ids.get(id)[0])) ? ids.get(id)[0] : void 0;
+    };
+    const assertCurrent = () => {
+      const currentIds = indexIds();
+      if (location.href !== page || !(root2 == null ? void 0 : root2.isConnected) || fingerprint(root2) !== signature || controls.some((node2) => {
+        var _a3, _b3, _c3;
+        return !node2.isConnected || !root2.contains(node2) || !!node2.id && (((_a3 = currentIds.get(node2.id)) == null ? void 0 : _a3.length) !== ((_b3 = ids.get(node2.id)) == null ? void 0 : _b3.length) || ((_c3 = currentIds.get(node2.id)) == null ? void 0 : _c3.some((element, index2) => {
+          var _a4;
+          return element !== ((_a4 = ids.get(node2.id)) == null ? void 0 : _a4[index2]);
+        })));
+      }))
+        throw new Error("旧版课程题目或控件已变化，请重新读取答案");
+    };
+    const interactions = Array.from(dom.querySelectorAll("[responseIdentifier]"));
+    const declarations = Array.from(dom.querySelectorAll("responseDeclaration"));
+    const answers = [];
+    for (const declaration2 of declarations) {
+      const responseId = declaration2.getAttribute("identifier");
+      const matches2 = interactions.filter((node2) => node2.getAttribute("responseIdentifier") === responseId);
+      const interaction = matches2.length === 1 || matches2.length > 1 && matches2.every((node2) => node2.tagName.toLowerCase() === "textentryinteraction") ? matches2[0] : void 0;
+      const values = Array.from(declaration2.querySelectorAll("correctResponse > value"));
+      const raw = values.length === 1 ? (values[0].textContent || "").trim() : "";
+      const answer = {
+        text: openMarker(raw) ? "" : raw,
+        type: "manifest-unsupported",
+        element: declaration2,
+        index: answers.length + 1,
+        unsupported: true
+      };
+      answers.push(answer);
+      if (!interaction || !responseId || declarations.filter((node2) => node2.getAttribute("identifier") === responseId).length !== 1 || !values.length || !root2)
+        continue;
+      const id = interaction.getAttribute("identifier");
+      if (!id)
+        continue;
+      const type = interaction.tagName.toLowerCase();
+      const context = (_a2 = interaction.closest(".question")) == null ? void 0 : _a2.cloneNode(true);
+      context == null ? void 0 : context.querySelectorAll("[responseIdentifier]").forEach((node2) => {
+        if (node2.getAttribute("identifier") !== id)
+          node2.replaceWith(dom.createTextNode(" ___ "));
       });
-    } else if (identifier2.length > 200) {
-      let identifiers = identifier2.split(",");
-      for (const identifier22 of identifiers) {
-        let selector = `[identifier="${identifier22}"]`;
-        answerText = dom.querySelector(selector).textContent;
-        returnAnswers.push({
-          text: answerText,
-          type: "choice",
+      const common = {
+        unsupported: false,
+        assertCurrent,
+        manifestContext: normalized((context == null ? void 0 : context.textContent) || interaction.textContent),
+        manifestResponseId: responseId
+      };
+      if (type === "blankchoiceinteraction" || type === "matchinteraction" || type === "textentryinteraction" && matches2.length > 1) {
+        const entries = type === "blankchoiceinteraction" ? Array.from(interaction.querySelectorAll("textEntry")) : type === "matchinteraction" ? Array.from(((_b2 = interaction.querySelector("simpleMatchSet")) == null ? void 0 : _b2.querySelectorAll("simpleAssociableChoice")) || []) : matches2;
+        const expectedIds = entries.map((node2) => "txt" + node2.getAttribute("identifier"));
+        const used = /* @__PURE__ */ new Map();
+        const fields = expectedIds.map((id2) => {
+          var _a3;
+          const index2 = used.get(id2) || 0;
+          used.set(id2, index2 + 1);
+          return (_a3 = ids.get(id2)) == null ? void 0 : _a3[index2];
+        });
+        const parts = values.map((value) => referenceParts((value.textContent || "").trim()));
+        const section = (_c2 = fields[0]) == null ? void 0 : _c2.closest(".pattern_4,.pattern_5");
+        const liveFields = Array.from((section == null ? void 0 : section.querySelectorAll('input[type="text"]')) || []);
+        const start = liveFields.indexOf(fields[0]);
+        if (!entries.length || entries.some((node2) => !node2.getAttribute("identifier")) || parts.some((part) => !part) || parts.flat().length !== fields.length || fields.some((field, index2) => !(field == null ? void 0 : field.matches('input[type="text"]')) || !root2.contains(field) || field.closest(".pattern_4,.pattern_5") !== section || liveFields[start + index2] !== field) || expectedIds.some((id2) => {
+          var _a3;
+          return ((_a3 = ids.get(id2)) == null ? void 0 : _a3.length) !== used.get(id2);
+        }))
+          continue;
+        const sectionType = (_e2 = (_d = section == null ? void 0 : section.querySelector('input[type="hidden"]')) == null ? void 0 : _d.getAttribute("value")) == null ? void 0 : _e2.toLowerCase();
+        if (sectionType !== type)
+          continue;
+        let letters;
+        if (type === "matchinteraction") {
+          const sets = interaction.querySelectorAll("simpleMatchSet");
+          const columns = section.querySelectorAll(".pattern_6_2");
+          letters = Array.from(((_f = sets[1]) == null ? void 0 : _f.querySelectorAll("simpleAssociableChoice")) || []).map((node2) => {
+            var _a3;
+            return ((_a3 = normalized(node2.textContent).match(/^([A-Z])\./)) == null ? void 0 : _a3[1]) || "";
+          });
+          const shown = Array.from(((_g = columns[1]) == null ? void 0 : _g.querySelectorAll("li")) || []).slice(1).map((node2) => {
+            var _a3;
+            return ((_a3 = normalized(node2.textContent).match(/^([A-Z])\./)) == null ? void 0 : _a3[1]) || "";
+          });
+          if (sets.length !== 2 || columns.length !== 2 || !letters.length || letters.some((letter) => !letter) || new Set(letters).size !== letters.length || JSON.stringify(letters) !== JSON.stringify(shown) || parts.some((part) => part.length !== 1 || !letters.includes(part[0])))
+            continue;
+        }
+        if (type === "blankchoiceinteraction") {
+          const bank = Array.from(interaction.querySelectorAll("blankChoice")).map((node2) => normalized(node2.textContent));
+          const shown = Array.from(section.querySelectorAll(".pattern_5_1 li")).map((node2) => normalized(node2.textContent));
+          if (!bank.length || JSON.stringify(bank) !== JSON.stringify(shown))
+            continue;
+        }
+        answers.pop();
+        let offset = 0;
+        for (const part of parts) {
+          const bound = fields.slice(offset, offset + part.length);
+          answers.push({
+            ...common,
+            text: part.every(Boolean) ? part.join("、") : "",
+            type: "manifest-blanks",
+            element: bound[0],
+            index: answers.length + 1,
+            manifestControls: bound,
+            manifestLetters: letters,
+            manifestContext: `${common.manifestContext} Answer blank(s) ${offset + 1} through ${offset + part.length}. Return ${part.length} answer(s) in that order, separated by 、.${letters ? " Use the displayed choice letters." : ""}`
+          });
+          offset += part.length;
+        }
+        continue;
+      }
+      if (values.length !== 1)
+        continue;
+      if (type === "textentryinteraction" || type === "extendedtextinteraction") {
+        const element = byId((type === "textentryinteraction" ? "txt" : "ta") + id);
+        if (!(element == null ? void 0 : element.matches(type === "textentryinteraction" ? 'input[type="text"]' : "textarea")))
+          continue;
+        if (type === "textentryinteraction" && raw.includes(",") && (raw.length < 25 || raw.includes(" ,")))
+          continue;
+        const alternatives = type === "textentryinteraction" && raw !== "/" && !openMarker(raw) ? raw.split("/").map((value) => value.trim()) : [answer.text];
+        if (raw && !openMarker(raw) && alternatives.some((value) => !value))
+          continue;
+        Object.assign(answer, common, {
           element,
-          identifier: identifier22
+          text: alternatives[0],
+          type: type === "textentryinteraction" ? "blank" : "open"
+        });
+      } else if (type === "judgeinteraction" || type === "choiceinteraction" || type === "inlinechoiceinteraction") {
+        const multiple = type === "inlinechoiceinteraction";
+        const inputType = multiple ? "checkbox" : "radio";
+        const name = `${multiple ? "cb" : "rd"}${id}`;
+        const choices = Array.from(interaction.children).filter((node2) => ["judgechoice", "simplechoice", "inlinechoice"].includes(node2.tagName.toLowerCase()));
+        const options = choices.map((choice) => {
+          const element = byId(`${multiple ? "cb" : `rd${id}_`}${choice.getAttribute("identifier")}`);
+          const labels = Array.from(root2.querySelectorAll("label[for]")).filter((label) => label.htmlFor === (element == null ? void 0 : element.id));
+          return {
+            element,
+            label: labels.length === 1 ? labels[0] : void 0,
+            text: normalized(choice.textContent),
+            id: choice.getAttribute("identifier")
+          };
+        });
+        const correctIds = multiple ? raw.split(",").map((value) => value.trim()) : [raw];
+        const correct = options.filter((option) => correctIds.includes(option.id || ""));
+        if (options.length < 2 || new Set(options.map((option) => option.text)).size !== options.length || options.some((option) => {
+          var _a3;
+          return !((_a3 = option.element) == null ? void 0 : _a3.matches(`input[type="${inputType}"]`)) || option.element.name !== name || !option.label || normalized(option.label.textContent) !== option.text || multiple && option.text.includes("、");
+        }) || controls.filter((node2) => node2.getAttribute("name") === name).length !== options.length || !correct.length || new Set(correctIds).size !== correctIds.length || correct.length !== correctIds.length || JSON.stringify(correct.map((option) => option.id)) !== JSON.stringify(correctIds))
+          continue;
+        Object.assign(answer, common, {
+          element: options[0].element,
+          type: multiple ? "manifest-multiple" : "manifest-choice",
+          text: correct.map((option) => option.text).join("、"),
+          manifestOptions: options
         });
       }
-    } else {
-      answerText = element.textContent;
-      answerType = answerText == "(Open.)" ? "textarea" : "blank";
-      returnAnswers.push({
-        text: answerText,
-        type: answerType,
-        element
-      });
     }
-    return returnAnswers;
+    if (!answers.length && (root2 == null ? void 0 : root2.querySelector('input[type="text"],textarea,input[type="radio"],input[type="checkbox"]')))
+      throw new Error("旧版课程存在作答控件，但未找到对应答案声明");
+    const covered = new Set(answers.flatMap((answer) => answer.unsupported ? [] : answer.manifestOptions ? answer.manifestOptions.map((option) => option.element) : answer.manifestControls || [answer.element]));
+    if (!answers.some((answer) => answer.unsupported) && controls.some((node2) => node2.matches('input[type="text"],textarea,input[type="radio"],input[type="checkbox"],select') && !covered.has(node2)))
+      throw new Error("旧版课程存在未绑定的作答控件，无法继续提交");
+    return answers;
   }
-  async function solveManifest(answers) {
-    let inputPatternOnPaper = document.querySelectorAll(
-      '.pattern input[type="text"]'
-    );
-    let inputOrder = 0;
-    let optionLabelOnPaper = document.querySelectorAll("label[for]");
+  function writable(element, text) {
+    return visible(element) && !element.disabled && !element.readOnly && !element.hidden && !(element.hasAttribute("maxlength") && element.maxLength >= 0 && text.length > element.maxLength);
+  }
+  async function solveManifest(answers, signal) {
+    var _a2;
+    const unresolved = [];
     for (const answer of answers) {
       await sleep(store.userSettings.solveInterval);
-      switch (answer.type) {
-        case "blank":
-          for (const inputAnswer of answer.text.split(",")) {
-            try {
-              inputPatternOnPaper[inputOrder].value = inputAnswer;
-            } catch (error) {
-              document.querySelector(".pattern textarea").textContent = inputAnswer;
-            } finally {
-              inputOrder++;
-            }
-          }
-          break;
-        case "textarea":
-          document.querySelector(".pattern textarea").value = store.userSettings.defaultBlankAnswer;
-          break;
-        case "choice":
-          for (const label of optionLabelOnPaper) {
-            if (label.getAttribute("for").split("_")[1] == answer.identifier) {
-              label.click();
-              try {
-                let labelHeight = label.getBoundingClientRect().top;
-                document.querySelector("#divTest").scrollTo(0, labelHeight - 50);
-              } catch (error) {
-              }
-            }
-          }
-          break;
+      if (signal == null ? void 0 : signal.aborted)
+        throw new Error("Exercise run cancelled");
+      if (answer.unsupported || !answer.assertCurrent || !((_a2 = answer.text) == null ? void 0 : _a2.trim()) || openMarker(answer.text)) {
+        unresolved.push(answer);
+        continue;
       }
+      answer.assertCurrent();
+      if (answer.type === "blank" || answer.type === "open") {
+        const element = answer.element;
+        if (!writable(element, answer.text)) {
+          unresolved.push(answer);
+          continue;
+        }
+        await writeControl(element, answer.text, signal);
+      } else if (answer.type === "manifest-blanks") {
+        const controls = answer.manifestControls;
+        const parts = answer.text.split("、").map((value) => value.trim());
+        if (answer.manifestLetters)
+          for (let i2 = 0; i2 < parts.length; i2++)
+            parts[i2] = parts[i2].toUpperCase();
+        if (parts.length !== controls.length || parts.some((value) => !value || openMarker(value) || answer.manifestLetters && !answer.manifestLetters.includes(value))) {
+          answer.needsAnswer = true;
+          unresolved.push(answer);
+          continue;
+        }
+        if (controls.some((element, i2) => !writable(element, parts[i2]))) {
+          unresolved.push(answer);
+          continue;
+        }
+        for (let i2 = 0; i2 < controls.length; i2++) {
+          answer.assertCurrent();
+          if (!writable(controls[i2], parts[i2]))
+            throw new Error("分组答案控件已不可写，请重新读取页面");
+          await writeControl(controls[i2], parts[i2], signal);
+          answer.assertCurrent();
+        }
+      } else if (answer.type === "manifest-choice" || answer.type === "manifest-multiple") {
+        const multiple = answer.type === "manifest-multiple";
+        const options = answer.manifestOptions;
+        const texts = (multiple ? answer.text.split("、") : [answer.text]).map((text) => text.replace(/\s+/g, " ").trim());
+        const targets = options.filter((option) => texts.includes(option.text));
+        if (!targets.length || targets.length !== texts.length || new Set(texts).size !== texts.length || options.some((option) => option.element.disabled || !visible(option.label))) {
+          unresolved.push(answer);
+          continue;
+        }
+        for (const option of multiple ? options : targets) {
+          if (signal == null ? void 0 : signal.aborted)
+            throw new Error("Exercise run cancelled");
+          answer.assertCurrent();
+          if (option.element.disabled || !visible(option.label))
+            throw new Error("选择控件已不可用，请重新读取页面");
+          const wanted = targets.includes(option);
+          if (option.element.checked !== wanted)
+            option.label.click();
+        }
+        if (options.some((option) => option.element.checked !== targets.includes(option))) {
+          unresolved.push(answer);
+          continue;
+        }
+      } else {
+        unresolved.push(answer);
+        continue;
+      }
+      if (signal == null ? void 0 : signal.aborted)
+        throw new Error("Exercise run cancelled");
+      answer.assertCurrent();
     }
+    return { filled: answers.length - unresolved.length, unresolved };
+  }
+  function isManifestCourse() {
+    return MANIFEST.includes(decodeURIComponent(location.pathname.split("/")[1] || ""));
+  }
+  async function readManifestResource(signal) {
+    var _a2;
+    const page = location.href;
+    const base = new URL(`/${location.pathname.split("/")[1]}/`, location.href);
+    const current = () => {
+      if ((signal == null ? void 0 : signal.aborted) || location.href !== page)
+        throw new Error("Course changed during manifest loading");
+    };
+    const read = async (url2) => {
+      current();
+      const response = await fetch(url2, { signal });
+      if (!response.ok)
+        throw new Error(`Course manifest HTTP ${response.status}`);
+      if (response.url && !response.url.startsWith(base.href))
+        throw new Error("Course resource redirected outside its directory");
+      const text = await response.text();
+      current();
+      if (text.length > 2 * 1024 * 1024)
+        throw new Error("Course resource is too large");
+      const dom = new DOMParser().parseFromString(text, "application/xml");
+      if (dom.querySelector("parsererror"))
+        throw new Error("Invalid course XML");
+      return dom;
+    };
+    const identifier2 = decodeURIComponent(location.hash.slice(1).split("?")[0]);
+    if (!identifier2)
+      throw new Error("Missing current manifest resource identifier");
+    const manifest = await read(new URL("resource/manifest.xml", base));
+    const resources = Array.from(manifest.querySelectorAll("resources > resource")).filter((node2) => node2.getAttribute("identifier") === identifier2);
+    const href = resources.length === 1 ? (_a2 = resources[0].querySelector("file")) == null ? void 0 : _a2.getAttribute("href") : void 0;
+    if (!href)
+      throw new Error("Current course resource was not found in the manifest");
+    const url = new URL(href, base);
+    if (url.username || url.password || url.origin !== base.origin || !url.pathname.startsWith(base.pathname) || !url.pathname.endsWith(".xml") || url.search || url.hash)
+      throw new Error("Unsupported manifest resource path");
+    return read(url);
   }
   let wordTestTimer;
   function parseWordTest() {
@@ -2658,58 +3707,309 @@ var __publicField = (obj, key, value) => {
       }
     }, 2e3);
   }
-  function parseDataSolution() {
-    let realAnswers = [];
-    let answers = document.querySelectorAll("[data-solution]");
-    logger.debug(answers);
-    let index2 = 1;
-    for (const element of answers) {
-      const answer = parseAnswer$1(element);
-      if (answer) {
-        answer.index = index2;
-        logger.debug(answer);
-        realAnswers.push(answer);
-      }
-      index2++;
-    }
-    return realAnswers;
+  const wait$1 = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const normalize = (value) => value.replace(/\s+/g, " ").trim();
+  function matchVocabularyAnswer(reference, choices, words) {
+    const key2 = normalize(reference);
+    if (!key2)
+      return;
+    const direct = choices.map((value, index2) => normalize(value) === key2 ? index2 : -1).filter((index2) => index2 >= 0);
+    if (direct.length === 1)
+      return direct[0];
+    if (direct.length > 1)
+      return;
+    const meanings = new Set(words.filter((word) => word && typeof word.wh === "string" && typeof word.t === "string" && normalize(word.wh) === key2).map((word) => normalize(word.t)));
+    const translated = choices.map((value, index2) => meanings.has(normalize(value)) ? index2 : -1).filter((index2) => index2 >= 0);
+    return translated.length === 1 ? translated[0] : void 0;
   }
-  function parseAnswer$1(element) {
-    let answerText = element.getAttribute("data-solution");
-    let answerType = "";
-    if (answerText) {
-      answerType = "blank";
-    } else {
-      try {
-        answerText = element.firstElementChild.textContent;
-        if (!answerText)
-          answerText = element.textContent;
-      } catch (error) {
-        answerText = element.textContent;
-      }
-      answerType = "choice";
-    }
-    return {
-      text: answerText,
-      type: answerType,
-      element
+  function currentPage() {
+    var _a2, _b2, _c2, _d, _e2;
+    return (_e2 = (_d = (_c2 = (_b2 = (_a2 = pageWindow._adlControls) == null ? void 0 : _a2.pagecontrol) == null ? void 0 : _b2.getCurrentPage) == null ? void 0 : _c2.call(_b2)) == null ? void 0 : _d.get) == null ? void 0 : _e2.call(_d, 0);
+  }
+  function vocabularyPracticeAvailable() {
+    const current = currentPage();
+    if (!current)
+      return false;
+    if (current.getAttribute("data-id") === "exercisepage")
+      return true;
+    const entry = document.querySelector('[data-id="exercisecmd"]');
+    return current.hasAttribute("data-examreq") && !!entry && visible(entry);
+  }
+  async function runVocabularyPractice(signal, beforeDispatch = () => {
+  }) {
+    var _a2, _b2, _c2, _d;
+    const page = location.href;
+    let filled = 0;
+    const result = (status, evidence2, unresolved = []) => ({
+      kind: "VOCABULARY",
+      page,
+      filled,
+      testAnswersUsed: 0,
+      unresolved,
+      submission: { status, evidence: evidence2 }
+    });
+    const check2 = () => {
+      if (signal == null ? void 0 : signal.aborted)
+        throw new Error("Exercise run cancelled");
+      if (location.href !== page)
+        throw new Error("Course changed during vocabulary practice");
     };
+    const until = async (test, message) => {
+      for (let n2 = 0; n2 < 100; n2++) {
+        check2();
+        if (test())
+          return;
+        await wait$1(50);
+      }
+      throw new Error(message);
+    };
+    check2();
+    if (!vocabularyPracticeAvailable())
+      throw new Error("Vocabulary practice unavailable");
+    const root2 = document.querySelector('[data-id="exercisepage"]');
+    if (!root2)
+      throw new Error("Vocabulary practice panel unavailable");
+    if (currentPage() !== root2) {
+      document.querySelector('[data-id="exercisecmd"]').click();
+      await until(() => currentPage() === root2 && !!root2.querySelector("[data-exec]"), "Vocabulary practice did not open");
+    }
+    const questions = Array.from(root2.querySelectorAll("[data-exec]"));
+    if (!questions.length || questions.length > 100)
+      return result("unsupported-questions", "Unsupported vocabulary question count");
+    const index2 = () => {
+      var _a3;
+      return Number((_a3 = pageWindow.jQuery) == null ? void 0 : _a3.call(pageWindow, root2).data("epcIndex"));
+    };
+    const bases = pageWindow.____examBases;
+    const words = Array.isArray(bases) ? bases.flatMap((base) => Array.isArray(base.words) ? base.words : []) : [];
+    let previous = -1;
+    for (let step = 0; step < questions.length; step++) {
+      check2();
+      if (currentPage() !== root2)
+        throw new Error("Vocabulary practice was closed");
+      const i2 = index2();
+      if (i2 === questions.length)
+        break;
+      if (!Number.isInteger(i2) || i2 < 0 || i2 >= questions.length || i2 <= previous)
+        throw new Error("Vocabulary question index is invalid");
+      const question = questions[i2];
+      if (question.getAttribute("data-exec") !== String(i2))
+        throw new Error("Vocabulary question order changed");
+      const choices = Array.from(question.querySelectorAll("p[data-item]"));
+      const accepted = (choice) => choice.classList.contains("pItemCorrect") || choice.classList.contains("pItemIncorrect");
+      if (choices.some(accepted)) {
+        await until(() => index2() === i2 + 1, "Vocabulary practice did not advance");
+        previous = i2;
+        continue;
+      }
+      const reference = ((_a2 = question.querySelector(".spanEx label")) == null ? void 0 : _a2.textContent) || "";
+      const selected = matchVocabularyAnswer(reference, choices.map((choice) => choice.textContent || ""), words);
+      if (selected === void 0)
+        return result("needs-answer", "No unique vocabulary answer", [{ index: i2 + 1, type: "vocabulary-choice" }]);
+      const answer = choices[selected];
+      if (answer.getAttribute("data-item") !== String(selected))
+        throw new Error("Vocabulary option order changed");
+      await beforeDispatch();
+      check2();
+      answer.click();
+      await until(() => accepted(answer), "Vocabulary answer was not accepted");
+      filled++;
+      await until(() => index2() === i2 + 1, "Vocabulary practice did not advance");
+      previous = i2;
+    }
+    check2();
+    if (index2() !== questions.length)
+      return result("unverified", "Vocabulary practice is incomplete");
+    const total = Number((_b2 = document.querySelector("#___examQuestionCount")) == null ? void 0 : _b2.textContent);
+    const correct = Number((_c2 = document.querySelector("#___examCorrectCount")) == null ? void 0 : _c2.textContent);
+    const score = Number((_d = document.querySelector("#___examScore")) == null ? void 0 : _d.textContent);
+    if (total !== questions.length || !Number.isInteger(correct) || correct < 0 || correct > total || !Number.isFinite(score))
+      return result("unverified", "Vocabulary result counters are inconsistent");
+    const evidence = `${correct}/${total} correct; score ${score}`;
+    const quit = document.querySelector("#___cmdExamQuit");
+    if (!quit || !visible(quit))
+      return result("unverified", `${evidence}; practice exit unavailable`);
+    await beforeDispatch();
+    check2();
+    quit.click();
+    await until(() => currentPage() !== root2, "Vocabulary practice did not close");
+    return result(filled ? "submitted" : "already-submitted", evidence);
   }
-  async function solveDataSolution(answers) {
-    const inputOnPaper = document.querySelectorAll("input[data-itemtype]");
-    let inputOrder = 0;
+  function optionalTrueCorrection(element) {
+    if ((element.getAttribute("data-solution") || "").trim())
+      return false;
+    const correction = element.closest('[data-controltype="filling"]');
+    if (!correction || correction.hasAttribute("data-required") || !correction.hasAttribute("data-saveonly") || !correction.hasAttribute("data-nostatistics"))
+      return false;
+    const wrapper = correction.closest(".viewing_judge_answer");
+    const judgment = wrapper == null ? void 0 : wrapper.previousElementSibling;
+    if (!(judgment == null ? void 0 : judgment.matches(".viewing_judge")))
+      return false;
+    const fields = Array.from(judgment.querySelectorAll('[data-controltype="filling"][data-required] input[data-solution]'));
+    return fields.length === 1 && (fields[0].getAttribute("data-solution") || "").trim().toUpperCase() === "T";
+  }
+  function optionalChoiceCorrection(element) {
+    var _a2, _b2;
+    if (!element.matches("textarea[data-solution]") || (element.getAttribute("data-solution") || "").trim())
+      return false;
+    const correction = element.closest('[data-controltype="fillinglong"]');
+    if (!correction || correction.hasAttribute("data-required") || !correction.hasAttribute("data-saveonly") || !correction.hasAttribute("data-nostatistics"))
+      return false;
+    const wrapper = correction.parentElement;
+    if (!(wrapper == null ? void 0 : wrapper.matches(".subjective")) || !((_a2 = wrapper.parentElement) == null ? void 0 : _a2.matches(".white_frame.filling_textarea")))
+      return false;
+    const fields = wrapper.querySelectorAll("textarea[data-solution]");
+    if (fields.length !== 1 || fields[0] !== element)
+      return false;
+    const prior = wrapper.previousElementSibling;
+    if (!(prior == null ? void 0 : prior.matches(".normal_choice")))
+      return false;
+    const judgments = prior.querySelectorAll('[data-controltype="choice"]');
+    if (judgments.length !== 1 || !judgments[0].hasAttribute("data-required"))
+      return false;
+    const options = Array.from(judgments[0].querySelectorAll('[data-itemtype="options"] > li'));
+    const labels = options.map((option) => {
+      var _a3;
+      return (_a3 = option.textContent) == null ? void 0 : _a3.trim().toUpperCase();
+    });
+    const keys2 = options.filter((option) => option.hasAttribute("data-solution"));
+    return options.length === 2 && labels.includes("T") && labels.includes("F") && keys2.length === 1 && ((_b2 = keys2[0].textContent) == null ? void 0 : _b2.trim().toUpperCase()) === "T";
+  }
+  function longAnswerExample(element) {
+    var _a2, _b2;
+    if (!element.matches("textarea[data-solution]"))
+      return "";
+    const control = element.closest('[data-controltype="fillinglong"]');
+    if (!(control == null ? void 0 : control.hasAttribute("data-noclean")) || control.getAttribute("data-showresult") !== "always")
+      return "";
+    const fields = control.querySelectorAll("textarea[data-solution]");
+    const results = control.querySelectorAll('[data-itemtype="result"]');
+    if (fields.length !== 1 || fields[0] !== element || results.length !== 1 || results[0].closest('[data-controltype="fillinglong"]') !== control)
+      return "";
+    const plainText = ((_a2 = results[0].textContent) == null ? void 0 : _a2.replace(/\s+/g, " ").trim()) || "";
+    if (/^\(?Answers may vary\.?\)?$/i.test(plainText))
+      return "";
+    const label = results[0].firstElementChild;
+    if (!/^\(?Answers may vary\.?\)?$/i.test(((_b2 = label == null ? void 0 : label.textContent) == null ? void 0 : _b2.trim()) || "")) {
+      const inline = /* @__PURE__ */ new Set(["B", "I", "U", "EM", "STRONG", "SPAN", "BR", "SUB", "SUP"]);
+      if (Array.from(results[0].querySelectorAll("*")).some((child) => !inline.has(child.tagName)))
+        return "";
+      return plainText;
+    }
+    return Array.from(results[0].children).filter((child) => child !== label).map((child) => {
+      var _a3;
+      return ((_a3 = child.textContent) == null ? void 0 : _a3.replace(/\s+/g, " ").trim()) || "";
+    }).filter(Boolean).join("\n");
+  }
+  function parseDataSolution(root2 = document) {
+    const answers = Array.from(root2.querySelectorAll("[data-solution]")).filter((element) => {
+      var _a2;
+      return !((_a2 = element.closest) == null ? void 0 : _a2.call(element, ANSWER_OVERLAYS)) && !optionalTrueCorrection(element) && !optionalChoiceCorrection(element);
+    }).map((element, index2) => {
+      var _a2, _b2, _c2;
+      const value = element.getAttribute("data-solution") || "";
+      const editable = element.matches("input:not([type=radio]):not([type=checkbox]),textarea,select,[contenteditable]");
+      const example = editable && !value.trim() ? longAnswerExample(element) : "";
+      return {
+        index: index2 + 1,
+        element,
+        type: editable ? value.trim() ? "blank" : "open" : "choice",
+        text: editable ? value.trim() || example : ((_b2 = (_a2 = element.firstElementChild) == null ? void 0 : _a2.textContent) == null ? void 0 : _b2.trim()) || ((_c2 = element.textContent) == null ? void 0 : _c2.trim()) || "",
+        answerSource: example ? "publisher-example" : void 0,
+        needsAnswer: editable && !value.trim() && !example
+      };
+    });
+    for (const element of Array.from(root2.querySelectorAll(".self_assessment")).filter((element2) => {
+      var _a2;
+      return !((_a2 = element2.closest) == null ? void 0 : _a2.call(element2, ANSWER_OVERLAYS)) && visible(element2);
+    })) {
+      const rows = Array.from(element.querySelectorAll('[data-controltype="choice"]'));
+      if (!rows.length || rows.some((row) => !visible(row)))
+        continue;
+      const choices = rows.map((row) => {
+        const options = Array.from(row.querySelectorAll('[data-itemtype="options"] > li'));
+        const selected = options.filter((option) => option.hasAttribute("data-choiced"));
+        return options.length && options.every(visible) && selected.length === 1 ? String(options.indexOf(selected[0]) + 1) : "";
+      });
+      const text = choices.every(Boolean) ? choices.join(",") : "";
+      answers.push({ index: answers.length + 1, element, type: "adl-self-assessment", text, needsAnswer: !text });
+    }
+    return answers;
+  }
+  async function selectChoice(element, signal) {
+    const option = element.closest('[data-itemtype="options"] > *');
+    const input = element.matches("input[type=checkbox],input[type=radio]") ? element : element.querySelector("input[type=checkbox],input[type=radio]");
+    const target = option || input || element;
+    const selected = () => option ? option.hasAttribute("data-choiced") : input ? input.checked : target.hasAttribute("aria-checked") ? target.getAttribute("aria-checked") === "true" : void 0;
+    const assertCurrent = () => {
+      var _a2;
+      if (signal == null ? void 0 : signal.aborted)
+        throw new Error("Exercise run cancelled");
+      if (!element.isConnected || !target.isConnected)
+        throw new Error("Choice control left the page");
+      if ((_a2 = element.closest) == null ? void 0 : _a2.call(element, ANSWER_OVERLAYS))
+        throw new Error("Choice control belongs to a helper overlay");
+    };
+    for (let attempt = 0; attempt < 3; attempt++) {
+      assertCurrent();
+      if (selected() === true)
+        return true;
+      if (selected() === void 0 || target.matches(':disabled,[aria-disabled="true"]'))
+        return false;
+      target.click();
+      for (let poll = 0; poll <= 10; poll++) {
+        assertCurrent();
+        if (selected() === true)
+          return true;
+        if (poll < 10)
+          await sleep(50);
+      }
+    }
+    return false;
+  }
+  async function solveDataSolution(answers, signal) {
+    var _a2, _b2;
+    const unresolved = [];
     for (const answer of answers) {
       await sleep(store.userSettings.solveInterval);
-      switch (answer.type) {
-        case "blank":
-          inputOnPaper[inputOrder].value = answer.text;
-          inputOrder++;
-          break;
-        case "choice":
-          answer.element.click();
-          break;
+      if (signal == null ? void 0 : signal.aborted)
+        throw new Error("Exercise run cancelled");
+      if ((_b2 = (_a2 = answer.element).closest) == null ? void 0 : _b2.call(_a2, ANSWER_OVERLAYS)) {
+        unresolved.push(answer);
+        continue;
+      }
+      if (answer.type === "blank" || answer.type === "open") {
+        if (!answer.text.trim()) {
+          unresolved.push(answer);
+          continue;
+        }
+        await writeControl(answer.element, answer.text, signal);
+      } else if (answer.type === "adl-self-assessment") {
+        const rows = Array.from(answer.element.querySelectorAll('[data-controltype="choice"]'));
+        const values = answer.text.split(",").map((value) => value.trim());
+        const options = rows.map((row) => Array.from(row.querySelectorAll('[data-itemtype="options"] > li')));
+        if (!visible(answer.element) || !rows.length || rows.length !== values.length || rows.some((row, i2) => !visible(row) || !options[i2].length || !options[i2].every(visible) || !/^[1-9]\d*$/.test(values[i2]) || Number(values[i2]) > options[i2].length)) {
+          unresolved.push(answer);
+          continue;
+        }
+        let accepted = true;
+        for (let i2 = 0; i2 < rows.length; i2++) {
+          const target = options[i2][Number(values[i2]) - 1];
+          if (!await selectChoice(target, signal) || options[i2].filter((option) => option.hasAttribute("data-choiced")).length !== 1) {
+            accepted = false;
+            break;
+          }
+        }
+        if (!accepted)
+          unresolved.push(answer);
+      } else if (answer.type === "choice") {
+        if (!await selectChoice(answer.element, signal))
+          unresolved.push(answer);
+      } else {
+        unresolved.push(answer);
       }
     }
+    return { filled: answers.length - unresolved.length, unresolved };
   }
   function parseReading(dom) {
     let realAnswers = [];
@@ -2732,8 +4032,8 @@ var __publicField = (obj, key, value) => {
     let answerType = "";
     if (answerText.length == 36) {
       answerType = "choice";
-      let selector = `[identifier="${answerText}"]`;
-      element = dom.querySelector(selector);
+      let selector2 = `[identifier="${answerText}"]`;
+      element = dom.querySelector(selector2);
       answerText = /CDATA\[(.*)\]\]/.exec(element.innerHTML)[1].trim();
     } else if (answerText.length == 73) {
       answerType = "matching";
@@ -2745,6 +4045,1333 @@ var __publicField = (obj, key, value) => {
       type: answerType,
       element
     };
+  }
+  let owner;
+  let navigation;
+  function activityBusy() {
+    return !!owner;
+  }
+  function navigationPending() {
+    if (navigation && Date.now() >= navigation.until)
+      navigation = void 0;
+    return !!navigation;
+  }
+  function acquireActivity() {
+    if (owner || navigationPending())
+      throw new Error("An exercise run or course navigation is already active");
+    const token2 = owner = Symbol();
+    return () => {
+      if (owner === token2)
+        owner = void 0;
+    };
+  }
+  function reserveNavigation(id) {
+    if (owner || navigationPending())
+      return false;
+    navigation = { id, until: Date.now() + 15e3 };
+    return true;
+  }
+  function releaseNavigation(id) {
+    if ((navigation == null ? void 0 : navigation.id) === id)
+      navigation = void 0;
+  }
+  const selector = '[data-controltype="writing"] textarea[data-itemtype="textarea"]';
+  function singleEditorArticle(element) {
+    var _a2;
+    const article = (_a2 = element.closest) == null ? void 0 : _a2.call(element, "article");
+    const fields = article == null ? void 0 : article.querySelectorAll(selector);
+    return (fields == null ? void 0 : fields.length) === 1 && fields[0] === element ? article : void 0;
+  }
+  function writingContext(element) {
+    var _a2, _b2;
+    if (!((_a2 = element == null ? void 0 : element.matches) == null ? void 0 : _a2.call(element, selector)))
+      return void 0;
+    const article = singleEditorArticle(element);
+    if (!article)
+      return ((_b2 = element.closest("article")) == null ? void 0 : _b2.querySelector(":scope > .common_writing")) ? "" : void 0;
+    const blocks = article.querySelectorAll(":scope > .common_writing");
+    if (!blocks.length)
+      return void 0;
+    if (blocks.length !== 1)
+      return "";
+    const directions = blocks[0].querySelectorAll(":scope > .direction");
+    const criteria = blocks[0].querySelectorAll(".writing_evaluation_content");
+    if (directions.length !== 1 || criteria.length !== 1)
+      return "";
+    return [directions[0], criteria[0]].map((part) => {
+      const copy2 = part.cloneNode(true);
+      copy2.querySelectorAll("script,style,output,input,textarea,select,[contenteditable]," + ANSWER_OVERLAYS).forEach((node2) => node2.remove());
+      copy2.querySelectorAll("div,li,p,br").forEach((node2) => node2.append(copy2.ownerDocument.createTextNode(" ")));
+      return (copy2.textContent || "").replace(/\s+/g, " ").trim();
+    }).filter(Boolean).join("\nEvaluation criteria: ");
+  }
+  function publisherWritingExample(element) {
+    const article = singleEditorArticle(element);
+    if (!article || !writingContext(element))
+      return "";
+    const samples = article.querySelectorAll(":scope > .samplePageBox > .samplePage > .samplecon");
+    if (samples.length !== 1)
+      return "";
+    const sample = samples[0].cloneNode(true);
+    sample.querySelectorAll(":scope > h4").forEach((node2) => node2.remove());
+    const inline = /* @__PURE__ */ new Set(["DIV", "P", "SPAN", "B", "I", "U", "EM", "STRONG", "BR", "SUB", "SUP"]);
+    if (Array.from(sample.querySelectorAll("*")).some((node2) => !inline.has(node2.tagName)))
+      return "";
+    sample.querySelectorAll("div,p,br").forEach((node2) => node2.append(sample.ownerDocument.createTextNode(" ")));
+    const text = (sample.textContent || "").replace(/\s+/g, " ").trim();
+    if (/^\(?Answers (?:may|will) vary\.?\)?$|\[(?:CONTENT|USERNAME|SCORE)\]/i.test(text))
+      return "";
+    return text;
+  }
+  function writingSubmissionEvidence() {
+    var _a2;
+    const info = ((_a2 = document.querySelector("#divSubmitInfoShow")) == null ? void 0 : _a2.textContent) || "";
+    return /您已提交[1-9]\d*次|最新答题时间|提交时间|上次在/.test(info) ? info.trim() : "";
+  }
+  function parseWriting() {
+    return Array.from(document.querySelectorAll(selector)).filter((element) => visible(element) && !element.hasAttribute("data-solution")).map((element, index2) => {
+      const example = publisherWritingExample(element);
+      return {
+        index: index2 + 1,
+        element,
+        type: "open",
+        text: example,
+        needsAnswer: !example,
+        answerSource: example ? "publisher-example" : void 0
+      };
+    });
+  }
+  async function prepareWriting(signal) {
+    var _a2;
+    const fields = Array.from(document.querySelectorAll(selector));
+    if (!fields.length)
+      return "absent";
+    const check2 = () => {
+      if (signal == null ? void 0 : signal.aborted)
+        throw new Error("Exercise run cancelled");
+    };
+    check2();
+    if (fields.some(visible))
+      return "ready";
+    const submitted = document.querySelector(".my_writing_submited .my_writing_content");
+    if (submitted && visible(submitted) && ((_a2 = submitted.textContent) == null ? void 0 : _a2.trim()) && writingSubmissionEvidence())
+      return "completed";
+    const entries = Array.from(document.querySelectorAll(".common_writing .writing_create,.common_writing .writing_edit")).filter(visible);
+    if (entries.length !== 1)
+      throw new Error("Writing editor entry unavailable or ambiguous");
+    entries[0].click();
+    for (let n2 = 0; n2 < 50; n2++) {
+      check2();
+      if (fields.some((field) => !field.isConnected))
+        throw new Error("Writing editor left the page");
+      if (fields.some(visible))
+        return "ready";
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    throw new Error("Writing editor did not open");
+  }
+  const SAVE_STATUSES = ["unverified", "trial-no-save", "commit-failed", "save-rejected", "save-uncertain", "save-accepted-unverified", "commit-accepted-unverified"];
+  class JournalError extends Error {
+  }
+  const PREFIX = "welearn-helper:submission:v1:";
+  const validId = (value) => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,159}$/.test(value) && !/^(?:undefined|null|unknown|guest|anonymous|0)$/i.test(value);
+  const recoveryOutcome = (recovery) => ({
+    status: recovery.saveStatus === "commit-failed" || recovery.saveStatus === "save-rejected" ? "save-failed" : "save-uncertain",
+    operation: "recovery",
+    recovery,
+    ...recovery.saveStatus && { persistence: { status: recovery.saveStatus } },
+    evidence: "自动提交保护仍有效；重新核查不会重发。只有明确核实未保存且无待上传记录后，才能手动授权重试。"
+  });
+  const identityId = (value) => validId(value) ? value : typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? String(value) : void 0;
+  function localIdentity(root2) {
+    try {
+      let host = root2;
+      for (let depth = 0; host && depth < 10; depth++) {
+        const url = new URL(host.location.href);
+        if (url.origin === "https://welearn.sflep.com" && !url.username && !url.password && /^\/(?:student\/StudyCourse|app\/onlineCourse|Course\/TryCourse|app\/TryCourse)\.aspx$/i.test(url.pathname)) {
+          const api = host.API_1484_11;
+          if (!api || api.comState !== "Running")
+            return;
+          const cachedAccount = identityId(api.curUserID), sco = identityId(api.scoid);
+          const mobileStudy = /^\/app\/onlineCourse\.aspx$/i.test(url.pathname);
+          const initializedAccount = mobileStudy && host.isReadyStudyInfo === "true" ? identityId(host.userid) : void 0;
+          if (mobileStudy && host.isReadyStudyInfo === "false" || mobileStudy && host.isReadyStudyInfo === "true" && host.userid !== void 0 && !initializedAccount || cachedAccount && initializedAccount && cachedAccount !== initializedAccount)
+            return;
+          const account = initializedAccount || cachedAccount;
+          if (!account || !sco)
+            return;
+          const courses = Array.from(url.searchParams).filter(([key2]) => /^(?:cid|courseid)$/i.test(key2)).map(([, value]) => value);
+          if (courses.some((value) => !validId(value)) || new Set(courses).size > 1)
+            return;
+          const hostCourse = host.courseid === void 0 ? void 0 : identityId(host.courseid);
+          const hostSco = host.scoid === void 0 ? void 0 : identityId(host.scoid);
+          if (host.courseid !== void 0 && !hostCourse || host.scoid !== void 0 && hostSco !== sco || hostCourse && courses.length && hostCourse !== courses[0])
+            return;
+          const course = hostCourse || courses[0];
+          if (!course)
+            return;
+          const document2 = host.document, href = url.href, selectedHost = host;
+          return {
+            value: JSON.stringify([/trycourse/i.test(url.pathname) ? "trial" : "study", account, course, sco]),
+            current: () => selectedHost.document === document2 && selectedHost.location.href === href && selectedHost.API_1484_11 === api
+          };
+        }
+        if (!host.parent || host.parent === host)
+          break;
+        host = host.parent;
+      }
+    } catch {
+    }
+  }
+  async function digest(value) {
+    var _a2;
+    if (!((_a2 = globalThis.crypto) == null ? void 0 : _a2.subtle) || typeof globalThis.crypto.randomUUID !== "function")
+      throw new JournalError("crypto-unavailable");
+    const hash2 = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+    return Array.from(new Uint8Array(hash2), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  }
+  async function submissionIdentityKey(root2) {
+    var _a2;
+    const identity = localIdentity(root2);
+    if (!identity)
+      return;
+    const key2 = await digest(identity.value);
+    try {
+      return identity.current() && ((_a2 = localIdentity(root2)) == null ? void 0 : _a2.value) === identity.value ? key2 : void 0;
+    } catch {
+      return;
+    }
+  }
+  const identityBridges = /* @__PURE__ */ new WeakMap();
+  function registerSubmissionIdentityBridge(root2, read) {
+    identityBridges.set(root2, read);
+  }
+  function localActivity(root2, operation) {
+    var _a2, _b2, _c2, _d;
+    try {
+      const url = new URL(root2.location.href);
+      if (!["https://centercourseware.sflep.com", "https://appcourse.sflep.com"].includes(url.origin) || url.username || url.password)
+        return;
+      const route = url.pathname + url.hash.split("?")[0];
+      if (operation === "vocabulary")
+        return JSON.stringify([route, "vocabulary"]);
+      const controller = (_a2 = root2._adlControls) == null ? void 0 : _a2.pagecontrol;
+      const page = (_d = (_c2 = (_b2 = controller == null ? void 0 : controller.getCurrentPage) == null ? void 0 : _b2.call(controller)) == null ? void 0 : _c2.get) == null ? void 0 : _d.call(_c2, 0);
+      const pageId = page == null ? void 0 : page.getAttribute("data-id");
+      if (controller && !validId(pageId))
+        return;
+      return JSON.stringify([route, "page", pageId || null]);
+    } catch {
+      return;
+    }
+  }
+  function createSubmissionRecovery(runtime) {
+    const retryGrants = /* @__PURE__ */ new Set();
+    const acceptedHere = /* @__PURE__ */ new Set();
+    const blocked = (reason, record) => ({
+      state: "blocked",
+      reason,
+      ...record && {
+        attemptId: record.attemptId,
+        updatedAt: record.updatedAt,
+        saveStatus: record.saveStatus,
+        sameDocument: acceptedHere.has(record.attemptId)
+      }
+    });
+    const read = (scope) => {
+      const raw = runtime.storage().getItem(scope.key);
+      if (raw === null)
+        return;
+      const record = JSON.parse(raw);
+      if (!record || record.version !== 1 || !validId(record.attemptId) || !["active", "uncertain", "accepted-unverified", "retry-authorized"].includes(record.phase) || !["submit", "check", "vocabulary"].includes(record.operation) || !Number.isSafeInteger(record.updatedAt) || record.updatedAt < 0 || !Number.isSafeInteger(record.activeUntil) || record.activeUntil < 0 || record.saveStatus !== void 0 && !SAVE_STATUSES.includes(record.saveStatus) || Object.keys(record).some((key2) => !["version", "attemptId", "phase", "updatedAt", "activeUntil", "operation", "saveStatus"].includes(key2)))
+        throw new Error("record-invalid");
+      return record;
+    };
+    const write = (scope, record) => {
+      const raw = JSON.stringify(record), storage = runtime.storage();
+      storage.setItem(scope.key, raw);
+      if (storage.getItem(scope.key) !== raw)
+        throw new Error("storage-unavailable");
+    };
+    const describe = (record) => !record ? { state: "clear" } : record.phase === "retry-authorized" && retryGrants.has(record.attemptId) ? { state: "retry-authorized", attemptId: record.attemptId, updatedAt: record.updatedAt } : record.phase === "retry-authorized" ? blocked("uncertain", record) : blocked(record.phase === "active" ? runtime.now() < record.activeUntil ? "active" : "uncertain" : record.phase, record);
+    const errorState = (error) => blocked((error == null ? void 0 : error.message) === "crypto-unavailable" ? "crypto-unavailable" : error instanceof SyntaxError || (error == null ? void 0 : error.message) === "record-invalid" ? "record-invalid" : "storage-unavailable");
+    const inspect = async () => {
+      try {
+        const scope = await runtime.scope();
+        if (!scope)
+          return blocked("identity-unavailable");
+        if (!scope.current() || scope.validate && !await scope.validate() || !scope.current())
+          return blocked("context-changed");
+        if (!runtime.locks())
+          return blocked("lock-unavailable");
+        return describe(read(scope));
+      } catch (error) {
+        return errorState(error);
+      }
+    };
+    const outcome = recoveryOutcome;
+    const locked = async (scope, callback, unavailable) => {
+      const locks = runtime.locks();
+      if (!locks)
+        return unavailable();
+      return locks.request(scope.key, { ifAvailable: true }, async (lock) => lock ? callback() : unavailable());
+    };
+    return {
+      inspect,
+      async run(operation, dispatch, observedSave) {
+        let scope;
+        try {
+          scope = await runtime.scope();
+        } catch (error) {
+          return outcome(errorState(error));
+        }
+        if (!scope)
+          return outcome(blocked("identity-unavailable"));
+        const current = scope;
+        try {
+          return await locked(current, async () => {
+            var _a2, _b2, _c2, _d, _e2;
+            if (!current.current())
+              return outcome(blocked("context-changed"));
+            let record;
+            try {
+              record = read(current);
+            } catch (error) {
+              return outcome(errorState(error));
+            }
+            if (record && (record.phase !== "retry-authorized" || !retryGrants.delete(record.attemptId)))
+              return outcome(describe(record));
+            let attempted;
+            const saveStatus = (status = observedSave == null ? void 0 : observedSave()) => SAVE_STATUSES.includes(status) ? status : void 0;
+            const beforeDispatch = async () => {
+              var _a3;
+              if (!current.current() || current.validate && !await current.validate() || !current.current())
+                throw new JournalError("context-changed");
+              if (attempted) {
+                if (((_a3 = read(current)) == null ? void 0 : _a3.attemptId) !== attempted.attemptId)
+                  throw new JournalError("context-changed");
+                return;
+              }
+              attempted = {
+                version: 1,
+                attemptId: runtime.id(),
+                phase: "active",
+                updatedAt: runtime.now(),
+                activeUntil: runtime.now() + 3e4,
+                operation
+              };
+              try {
+                write(current, attempted);
+              } catch {
+                throw new JournalError("storage-unavailable");
+              }
+            };
+            let result;
+            try {
+              result = await dispatch(beforeDispatch);
+            } catch (error) {
+              if (attempted) {
+                try {
+                  write(current, { ...attempted, phase: "uncertain", updatedAt: runtime.now(), saveStatus: saveStatus() });
+                } catch {
+                }
+              }
+              throw error;
+            }
+            if (attempted) {
+              const accepted = ["submitted", "already-submitted"].includes(result.status || ((_a2 = result.submission) == null ? void 0 : _a2.status) || "") && !["commit-failed", "save-rejected", "save-uncertain"].includes(((_c2 = result.persistence || ((_b2 = result.submission) == null ? void 0 : _b2.persistence)) == null ? void 0 : _c2.status) || "");
+              try {
+                write(current, {
+                  ...attempted,
+                  phase: accepted ? "accepted-unverified" : "uncertain",
+                  updatedAt: runtime.now(),
+                  saveStatus: saveStatus((_e2 = result.persistence || ((_d = result.submission) == null ? void 0 : _d.persistence)) == null ? void 0 : _e2.status)
+                });
+              } catch {
+                return { ...result, ...outcome(blocked("storage-unavailable", attempted)) };
+              }
+              if (accepted)
+                acceptedHere.add(attempted.attemptId);
+            }
+            return result;
+          }, () => outcome(blocked("lock-unavailable")));
+        } catch (error) {
+          if (error instanceof JournalError)
+            return outcome(blocked(error.message === "context-changed" ? "context-changed" : "storage-unavailable"));
+          throw error;
+        }
+      },
+      async authorizeRetry(attemptId, confirm) {
+        try {
+          const scope = await runtime.scope();
+          if (!scope)
+            return blocked("identity-unavailable");
+          return await locked(scope, async () => {
+            var _a2;
+            const record = read(scope);
+            if (!scope.current() || scope.validate && !await scope.validate() || !record || record.attemptId !== attemptId)
+              return blocked("context-changed");
+            if (!confirm())
+              return describe(record);
+            if (!scope.current() || scope.validate && !await scope.validate() || !scope.current() || ((_a2 = read(scope)) == null ? void 0 : _a2.attemptId) !== attemptId)
+              return blocked("context-changed");
+            write(scope, { ...record, phase: "retry-authorized", updatedAt: runtime.now() });
+            retryGrants.add(record.attemptId);
+            return describe(read(scope));
+          }, () => blocked("lock-unavailable"));
+        } catch (error) {
+          return errorState(error);
+        }
+      }
+    };
+  }
+  const instances = /* @__PURE__ */ new WeakMap();
+  function submissionRecovery(root2, operation = "page") {
+    let entries = instances.get(root2);
+    if (!entries) {
+      entries = /* @__PURE__ */ new Map();
+      instances.set(root2, entries);
+    }
+    let instance = entries.get(operation);
+    if (!instance) {
+      const identity = async () => {
+        const bridge = identityBridges.get(root2);
+        const key2 = bridge ? await bridge() : await submissionIdentityKey(root2);
+        return key2 && /^[a-f0-9]{64}$/.test(key2) ? key2 : void 0;
+      };
+      instance = createSubmissionRecovery({
+        async scope() {
+          var _a2;
+          const page = (_a2 = root2.location) == null ? void 0 : _a2.href, document2 = root2.document;
+          const activity = localActivity(root2, operation), account = await identity();
+          if (!account || !activity)
+            return;
+          const key2 = PREFIX + await digest(JSON.stringify([account, activity]));
+          const current = () => {
+            var _a3;
+            return ((_a3 = root2.location) == null ? void 0 : _a3.href) === page && root2.document === document2 && localActivity(root2, operation) === activity;
+          };
+          return { key: key2, current, validate: async () => current() && await identity() === account && current() };
+        },
+        storage: () => root2.localStorage,
+        locks: () => {
+          var _a2;
+          return (_a2 = root2.navigator) == null ? void 0 : _a2.locks;
+        },
+        now: () => Date.now(),
+        id: () => crypto.randomUUID()
+      });
+      entries.set(operation, instance);
+    }
+    return instance;
+  }
+  function requestAnswer(provider, question, signal) {
+    check(signal);
+    return new Promise((resolve, reject) => {
+      const finish = () => {
+        clearTimeout(timer);
+        signal == null ? void 0 : signal.removeEventListener("abort", cancel);
+      };
+      const cancel = () => {
+        finish();
+        reject(new Error("Exercise run cancelled"));
+      };
+      const timer = setTimeout(() => {
+        finish();
+        reject(new Error("Answer provider timed out"));
+      }, 6e4);
+      signal == null ? void 0 : signal.addEventListener("abort", cancel, { once: true });
+      Promise.resolve().then(() => {
+        check(signal);
+        return provider(question, signal);
+      }).then((value) => {
+        finish();
+        if (signal == null ? void 0 : signal.aborted)
+          reject(new Error("Exercise run cancelled"));
+        else
+          resolve(value);
+      }, (error) => {
+        finish();
+        reject(error);
+      });
+    });
+  }
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const submittedAssessments = /* @__PURE__ */ new WeakMap();
+  function persistenceSubmissionStatus(status) {
+    if (status === "save-uncertain")
+      return "save-uncertain";
+    if (status === "commit-failed" || status === "save-rejected")
+      return "save-failed";
+  }
+  function check(signal) {
+    if (signal == null ? void 0 : signal.aborted)
+      throw new Error("Exercise run cancelled");
+  }
+  function action(label) {
+    const candidates = Array.from(document.querySelectorAll("button,a,input[type=submit],[data-controltype]")).filter((e2) => visible(e2) && !e2.disabled).filter((e2) => label.test((e2 instanceof HTMLInputElement ? e2.value : e2.textContent || "").trim()));
+    if (candidates.length > 1)
+      throw new Error("Ambiguous course action");
+    return candidates[0];
+  }
+  function mirrorSubmitControl(mirror) {
+    var _a2;
+    if (mirror.getAttribute("data-controltype") !== "mirrorcmd")
+      return;
+    const reference = (_a2 = mirror.getAttribute("data-refids")) == null ? void 0 : _a2.split("|")[0];
+    if (reference)
+      return Array.from(document.querySelectorAll('[data-controltype="submit"]')).find((e2) => e2.getAttribute("data-id") === reference);
+  }
+  function submissionAction() {
+    const submit = action(/^(Submit|提交)$/i);
+    if (submit)
+      return submit;
+    const mirror = action(/^Check$/i);
+    if (mirror && mirrorSubmitControl(mirror))
+      return mirror;
+  }
+  function completedPage() {
+    var _a2, _b2, _c2, _d;
+    const submit = action(/^(Submit|提交)$/i);
+    if (((_a2 = submit == null ? void 0 : submit.getAttribute) == null ? void 0 : _a2.call(submit, "data-controltype")) === "submit" && submit.hasAttribute("data-submitted")) {
+      const group = submit.closest('[data-controltype="group"]');
+      const info = group && Array.from(group.querySelectorAll('[data-controltype="submitinfo"]')).find((e2) => e2.closest('[data-controltype="group"]') === group && /\[(?:LastTime|FirstTime)\]/.test(e2.getAttribute("data-model") || ""));
+      const questions = group ? Array.from(group.querySelectorAll("[data-controltype][data-score]")).filter((e2) => e2.closest('[data-controltype="group"]') === group) : [];
+      if (info && /\d{4}[-/]\d{1,2}[-/]\d{1,2}\s+\d{1,2}:\d{2}/.test(info.textContent || "") && questions.length > 0 && questions.every((e2) => e2.hasAttribute("data-submitted")))
+        return true;
+    }
+    const mirror = action(/^Check$/i);
+    if (!submit && mirror && mirror.hasAttribute("data-submitted") && ((_b2 = mirrorSubmitControl(mirror)) == null ? void 0 : _b2.hasAttribute("data-submitted")))
+      return true;
+    if (!action(/^(Submit|提交|Check)$/i) && action(/^Reset$/i))
+      return true;
+    const writing = (_c2 = document.querySelector) == null ? void 0 : _c2.call(document, ".my_writing_submited .my_writing_content");
+    if (!writing || !visible(writing) || !((_d = writing.textContent) == null ? void 0 : _d.trim()) || !writingSubmissionEvidence())
+      return false;
+    const editors = Array.from(document.querySelectorAll('[data-controltype="writing"] textarea[data-itemtype="textarea"]'));
+    return editors.length > 0 && !editors.some(visible);
+  }
+  async function waitForCourseReady(signal) {
+    var _a2, _b2;
+    const url = location.href;
+    const deadline = Date.now() + 15e3;
+    let changedAt = Date.now();
+    const observer = new MutationObserver(() => {
+      changedAt = Date.now();
+    });
+    observer.observe(document.body || document.documentElement, { childList: true, subtree: true, characterData: true });
+    try {
+      while (Date.now() < deadline) {
+        check(signal);
+        if (location.href !== url)
+          throw new Error("Course changed while loading");
+        const injector = (_a2 = pageWindow.angular) == null ? void 0 : _a2.element(document.documentElement).injector();
+        const pending = (injector == null ? void 0 : injector.has("$http")) ? injector.get("$http").pendingRequests.length : 0;
+        const text = ((_b2 = document.body) == null ? void 0 : _b2.innerText.trim()) || "";
+        if (document.readyState !== "loading" && !pending && text && !/^loading[.\s…]*$/i.test(text) && Date.now() - changedAt >= 300)
+          return;
+        await wait(100);
+      }
+      throw new Error("Course content did not finish loading");
+    } finally {
+      observer.disconnect();
+    }
+  }
+  async function readExercise(signal) {
+    if (!["centercourseware.sflep.com", "appcourse.sflep.com"].includes(location.hostname))
+      throw new Error("Not a courseware frame");
+    await waitForCourseReady(signal);
+    const recordingRequired = hasRecordingTask();
+    const upload = inspectUpload();
+    const writing = parseWriting();
+    if (document.querySelector("[data-solution]") || document.querySelector(".self_assessment") || writing.length)
+      return { kind: "DATA_SOLUTION", answers: [...parseDataSolution(), ...writing], recordingRequired, upload };
+    const etSelector = "et-blank,et-choice,et-tof,et-select,et-matching,et-sort,et-checking";
+    const etControls = Array.from(document.querySelectorAll(etSelector));
+    if (etControls.length) {
+      const assertControls = answerPreparationGuard(etControls.map((element, index2) => ({
+        element,
+        index: index2,
+        type: element.tagName.toLowerCase(),
+        text: ""
+      })), location.href, signal);
+      const assertResourcePage = () => {
+        assertControls();
+        const current = Array.from(document.querySelectorAll(etSelector));
+        if (current.length !== etControls.length || current.some((element, index2) => element !== etControls[index2]))
+          throw new Error("Course questions changed during resource loading");
+      };
+      const route = location.hash.slice(1).split("?")[0];
+      if (!route.startsWith("/"))
+        throw new Error("Unsupported course resource route");
+      const base = new URL("./", location.href);
+      const response = await fetch(new URL(`data${route}.html`, base), { signal });
+      assertResourcePage();
+      if (!response.ok)
+        throw new Error(`Course resource HTTP ${response.status}`);
+      const text = await response.text();
+      assertResourcePage();
+      const parsed = parseEt(new DOMParser().parseFromString(text, "text/html"));
+      const answers = parsed.map((answer) => answer.type === "et-reference" ? answer : { ...answer, element: questionFor(answer) });
+      return { kind: "ET", answers, recordingRequired, upload };
+    }
+    if (isManifestCourse() && document.querySelector("#divTest .pattern"))
+      return { kind: "MANIFEST", answers: parseManifest(await readManifestResource(signal)), recordingRequired, upload };
+    return { kind: upload ? "UPLOAD" : recordingRequired ? "SPEAKING" : "NO_QUESTIONS", answers: [], recordingRequired, upload };
+  }
+  function legacyRecordingControls() {
+    return Array.from(document.querySelectorAll('[data-xbindclick="record"],[data-controltype="record"]')).filter((e2) => {
+      var _a2, _b2, _c2;
+      return (((_a2 = e2.getAttribute) == null ? void 0 : _a2.call(e2, "data-xbindclick")) === "record" || ((_b2 = e2.getAttribute) == null ? void 0 : _b2.call(e2, "data-controltype")) === "record") && !((_c2 = e2.closest) == null ? void 0 : _c2.call(e2, ANSWER_OVERLAYS)) && visible(e2);
+    });
+  }
+  function hasRecordingTask() {
+    const followMe = document.querySelector("et-follow-me");
+    return !!document.querySelector("et-talk,et-recorder") || !!(followMe && visible(followMe)) || legacyRecordingControls().length > 0;
+  }
+  function hasAppOnlyExercise() {
+    const required = /请使用WE Learn移动应用扫描二维码，进行该练习/;
+    return Array.from(document.querySelectorAll(".qr_frame")).some((frame) => {
+      var _a2, _b2;
+      return visible(frame) && required.test(((_b2 = (_a2 = frame.querySelector) == null ? void 0 : _a2.call(frame, ".qr_intro")) == null ? void 0 : _b2.textContent) || "");
+    }) || Array.from(document.querySelectorAll(".qrcode_text")).some((text) => visible(text) && required.test(text.textContent || ""));
+  }
+  function inspectUpload() {
+    const actions = Array.from(document.querySelectorAll('[data-xbindclick="choicePhoto"],[data-xbindclick="takePhoto"],[data-xbindclick="choiceVideo"],[data-xbindclick="takeVideo"]')).filter((e2) => visible(e2)).map((e2) => {
+      var _a2;
+      return (_a2 = e2.getAttribute) == null ? void 0 : _a2.call(e2, "data-xbindclick");
+    }).filter((value) => !!value && ["choicePhoto", "takePhoto", "choiceVideo", "takeVideo"].includes(value));
+    const hasVideo = actions.some((value) => value.endsWith("Video"));
+    const hasImage = actions.some((value) => value.endsWith("Photo"));
+    return actions.length ? { reason: hasVideo ? hasImage ? "media-upload-required" : "video-upload-required" : "image-upload-required", actions: [...new Set(actions)] } : void 0;
+  }
+  function submittedEvidence() {
+    var _a2;
+    const writing = writingSubmissionEvidence();
+    if (writing)
+      return writing;
+    const text = document.body.innerText;
+    return ((_a2 = text.match(/(?:最新答题时间|首次答题正确率|上次在|提交时间)[^\n]{0,120}/g)) == null ? void 0 : _a2.join("\n")) || "";
+  }
+  function inspectRecording() {
+    var _a2;
+    const followMe = document.querySelector("et-follow-me");
+    const activeFollowMe = followMe && visible(followMe) ? followMe : void 0;
+    if (!document.querySelector("et-talk,et-recorder") && !activeFollowMe && hasRecordingTask()) {
+      const scored2 = legacyRecordingControls().some((e2) => {
+        var _a3, _b2, _c2;
+        return ((_a3 = e2.getAttribute) == null ? void 0 : _a3.call(e2, "data-controltype")) === "record" && !!((_c2 = (_b2 = e2.getAttribute) == null ? void 0 : _b2.call(e2, "data-script")) == null ? void 0 : _c2.trim());
+      }) ? true : void 0;
+      return { scored: scored2, mobile: void 0, bridge: "unknown", reason: "legacy-recording-required" };
+    }
+    const angular = pageWindow.angular;
+    let scored = false;
+    let mobile;
+    let followMeMobile;
+    try {
+      const injector = angular == null ? void 0 : angular.element(document.body).injector();
+      if (injector == null ? void 0 : injector.has("appConfig"))
+        mobile = !!injector.get("appConfig").mobile;
+      for (const node2 of Array.from(document.querySelectorAll("et-talk,et-recorder"))) {
+        const ctrl = angular == null ? void 0 : angular.element(node2).controller(((_a2 = node2.tagName) == null ? void 0 : _a2.toLowerCase()) === "et-talk" ? "etTalk" : "etRecorder");
+        if ((ctrl == null ? void 0 : ctrl.isScored) === true)
+          scored = true;
+      }
+      if (activeFollowMe) {
+        const ctrl = angular == null ? void 0 : angular.element(activeFollowMe).controller("etFollowMe");
+        if (typeof (ctrl == null ? void 0 : ctrl.isMobile) === "boolean")
+          followMeMobile = ctrl.isMobile;
+      }
+    } catch {
+    }
+    let bridge = "unknown";
+    try {
+      let host = pageWindow;
+      for (let depth = 0; host && depth < 10; depth++) {
+        if (host.API_1484_11) {
+          bridge = typeof host.InitRecord === "function" && typeof host.StopRecord === "function" ? "available" : "missing";
+          break;
+        }
+        if (!host.parent || host.parent === host)
+          break;
+        host = host.parent;
+      }
+    } catch {
+    }
+    const reason = followMeMobile === false || scored && mobile === false ? "app-required" : mobile === true ? "native-recording-required" : bridge === "missing" ? "recording-bridge-missing" : "audio-response-required";
+    return { scored, mobile, bridge, reason };
+  }
+  function observePersistence(root2 = pageWindow) {
+    var _a2;
+    let environment = "unknown";
+    let api;
+    let apiHost;
+    let mobileStudy = false;
+    try {
+      let host = root2;
+      for (let depth = 0; host && depth < 10; depth++) {
+        if (((_a2 = host.location) == null ? void 0 : _a2.hostname) === "welearn.sflep.com") {
+          if (/^\/(?:Course|app)\/TryCourse\.aspx$/i.test(host.location.pathname))
+            environment = "trial";
+          if (/^\/student\/StudyCourse\.aspx$/i.test(host.location.pathname))
+            environment = "study";
+          if (/^\/app\/onlineCourse\.aspx$/i.test(host.location.pathname)) {
+            environment = "study";
+            mobileStudy = true;
+          }
+        }
+        if (host.API_1484_11) {
+          api = host.API_1484_11;
+          apiHost = host;
+          break;
+        }
+        if (!host.parent || host.parent === host)
+          break;
+        host = host.parent;
+      }
+    } catch {
+    }
+    const commits = [];
+    const saves = [];
+    let commitDepth = 0;
+    const original = api == null ? void 0 : api.Commit;
+    const descriptor = api && Object.getOwnPropertyDescriptor(api, "Commit");
+    let installed = false;
+    const wrapped = function(...args) {
+      commitDepth++;
+      try {
+        const result = original.apply(this, args);
+        const accepted = result === true || result === "true" || result === 1 || result === "1";
+        let errorCode;
+        try {
+          if (typeof this.GetLastError === "function")
+            errorCode = String(this.GetLastError());
+        } catch {
+        }
+        commits.push({ accepted, errorCode });
+        return result;
+      } catch (error) {
+        commits.push({ accepted: false });
+        throw error;
+      } finally {
+        commitDepth--;
+      }
+    };
+    if (typeof original === "function") {
+      try {
+        Object.defineProperty(api, "Commit", descriptor ? { ...descriptor, value: wrapped } : { configurable: true, writable: true, value: wrapped });
+        installed = api.Commit === wrapped;
+      } catch {
+      }
+    }
+    const originalSave = apiHost == null ? void 0 : apiHost.SetStudyInfo;
+    const saveDescriptor = apiHost && Object.getOwnPropertyDescriptor(apiHost, "SetStudyInfo");
+    let saveInstalled = false;
+    const wrappedSave = function(...args) {
+      const relevant = commitDepth > 0 && args[0] === api;
+      try {
+        const result = originalSave.apply(this, args);
+        if (relevant)
+          saves.push({ accepted: result === true || result === "true" ? true : result === false || result === "false" ? false : void 0 });
+        return result;
+      } catch (error) {
+        if (relevant)
+          saves.push({ accepted: false });
+        throw error;
+      }
+    };
+    if (installed && environment === "study" && !mobileStudy && typeof originalSave === "function") {
+      try {
+        Object.defineProperty(apiHost, "SetStudyInfo", saveDescriptor ? { ...saveDescriptor, value: wrappedSave } : { configurable: true, writable: true, value: wrappedSave });
+        saveInstalled = apiHost.SetStudyInfo === wrappedSave;
+      } catch {
+      }
+    }
+    const bridge = mobileStudy ? apiHost == null ? void 0 : apiHost.dsBridge : void 0;
+    const originalCall = bridge == null ? void 0 : bridge.call;
+    const callDescriptor = bridge && Object.getOwnPropertyDescriptor(bridge, "call");
+    let callInstalled = false;
+    const wrappedCall = function(...args) {
+      var _a3;
+      if (commitDepth <= 0 || args[0] !== "ssit.asyn" || ((_a3 = args[1]) == null ? void 0 : _a3.action) !== "setscoinfo_v7" || typeof args[2] !== "function")
+        return originalCall.apply(this, args);
+      const save = {};
+      saves.push(save);
+      const callback = args[2];
+      args[2] = function(...callbackArgs) {
+        try {
+          const data = typeof callbackArgs[0] === "string" ? JSON.parse(callbackArgs[0]) : callbackArgs[0];
+          delete save.error;
+          if ((data == null ? void 0 : data.ret) === 0 || (data == null ? void 0 : data.ret) === "0") {
+            save.accepted = data.info === true || data.info === "true" ? true : data.info === false || data.info === "false" ? false : void 0;
+          } else if ((data == null ? void 0 : data.ret) === 999 || (data == null ? void 0 : data.ret) === "999") {
+            save.accepted = void 0;
+            save.error = "native-network-unknown";
+          }
+        } catch {
+        }
+        return callback.apply(this, callbackArgs);
+      };
+      try {
+        return originalCall.apply(this, args);
+      } catch (error) {
+        if (save.accepted === void 0)
+          save.error = "native-network-unknown";
+        throw error;
+      }
+    };
+    if (installed && mobileStudy && typeof originalCall === "function") {
+      try {
+        Object.defineProperty(bridge, "call", callDescriptor ? { ...callDescriptor, value: wrappedCall } : { configurable: true, writable: true, value: wrappedCall });
+        callInstalled = bridge.call === wrappedCall;
+      } catch {
+      }
+    }
+    return () => {
+      if (installed && api.Commit === wrapped) {
+        if (descriptor)
+          Object.defineProperty(api, "Commit", descriptor);
+        else
+          delete api.Commit;
+        installed = false;
+      }
+      if (saveInstalled && apiHost.SetStudyInfo === wrappedSave) {
+        if (saveDescriptor)
+          Object.defineProperty(apiHost, "SetStudyInfo", saveDescriptor);
+        else
+          delete apiHost.SetStudyInfo;
+        saveInstalled = false;
+      }
+      if (callInstalled && bridge.call === wrappedCall) {
+        if (callDescriptor)
+          Object.defineProperty(bridge, "call", callDescriptor);
+        else
+          delete bridge.call;
+        callInstalled = false;
+      }
+      const failed = commits.some((c2) => !c2.accepted || c2.errorCode !== void 0 && c2.errorCode !== "" && c2.errorCode !== "0");
+      return { environment, status: saves.some((s2) => s2.error === "native-network-unknown") ? "save-uncertain" : failed ? "commit-failed" : saves.some((s2) => s2.accepted === false) ? "save-rejected" : environment === "trial" ? "trial-no-save" : saves.length && saves.every((s2) => s2.accepted === true) ? "save-accepted-unverified" : commits.length ? "commit-accepted-unverified" : "unverified", commits: commits.slice(), saves: saves.map((save) => ({ ...save })) };
+    };
+  }
+  async function submitExercise(options = {}) {
+    var _a2, _b2;
+    if (!submissionAction() && !completedPage())
+      return { status: "no-submit", evidence: submittedEvidence() };
+    const recovery = await submissionRecovery(pageWindow).inspect();
+    if (recovery.reason === "accepted-unverified" && completedPage())
+      return restoredSubmission(recovery);
+    const operation = ((_b2 = (_a2 = submissionAction()) == null ? void 0 : _a2.textContent) == null ? void 0 : _b2.trim().toLowerCase()) === "check" ? "check" : "submit";
+    let saveStatus;
+    return submissionRecovery(pageWindow).run(
+      operation,
+      (beforeDispatch) => submitWithPersistence(options, beforeDispatch, operation, (status) => {
+        saveStatus = status;
+      }),
+      () => saveStatus
+    );
+  }
+  function restoredSubmission(recovery) {
+    return {
+      status: "already-submitted",
+      operation: "recovery",
+      evidence: submittedEvidence(),
+      persistence: { status: recovery.saveStatus || "unverified", source: "journal" },
+      recovery: { ...recovery, nativeRestored: !recovery.sameDocument }
+    };
+  }
+  function unchangedAcceptedAssessment(recovery, page) {
+    if (recovery.reason !== "accepted-unverified" || !recovery.sameDocument)
+      return false;
+    const answers = document.querySelector(".self_assessment") ? parseDataSolution() : document.querySelector("et-checking") ? parseEt(document) : [];
+    if (answers.length !== 1 || !["et-checking", "adl-self-assessment"].includes(answers[0].type))
+      return false;
+    const remembered = submittedAssessments.get(answers[0].element);
+    return !!remembered && remembered.page === page && remembered.text === answers[0].text && !!remembered.evidence && remembered.evidence === submittedEvidence();
+  }
+  function currentSubmissionRecovery() {
+    return submissionRecovery(pageWindow, vocabularyPracticeAvailable() ? "vocabulary" : "page");
+  }
+  async function inspectSubmissionRecovery() {
+    const recovery = await currentSubmissionRecovery().inspect();
+    return { ...recovery, nativeRestored: !recovery.sameDocument && completedPage() };
+  }
+  async function authorizeSubmissionRetry(attemptId) {
+    return currentSubmissionRecovery().authorizeRetry(attemptId, () => pageWindow.confirm(
+      "确认本页尚未提交，也没有正在进行的提交？\n确认后可手动重试，本次不会提交。"
+    ));
+  }
+  async function submitWithPersistence(options, beforeDispatch, operation, observeSave) {
+    const original = pageWindow.confirm;
+    const finishPersistence = observePersistence();
+    if (options.confirmCourseSubmission)
+      pageWindow.confirm = (message) => /(?:习题答案|客观题的作答).*提交一次.*(?:继续提交|确定现在提交)|^习作(?:共能提交\d+次|还能提交\d+次|最后一次提交)，您是否确认提交？$/.test(message || "") ? true : original.call(pageWindow, message);
+    try {
+      const result = await submitAndVerify(options, beforeDispatch);
+      const persistence = finishPersistence();
+      const outcome = { ...result, status: persistenceSubmissionStatus(persistence.status) || result.status, operation, persistence };
+      return outcome;
+    } finally {
+      pageWindow.confirm = original;
+      observeSave(finishPersistence().status);
+    }
+  }
+  function dataSolutionIdentityConflicts(root2 = document) {
+    var _a2, _b2, _c2, _d;
+    const pages = /* @__PURE__ */ new Map();
+    for (const control of Array.from(root2.querySelectorAll("[data-controltype][data-id]"))) {
+      const type = ((_a2 = control.getAttribute) == null ? void 0 : _a2.call(control, "data-controltype")) || "";
+      if (!["filling", "fillinglong", "choice"].includes(type) || ((_b2 = control.closest) == null ? void 0 : _b2.call(control, ANSWER_OVERLAYS)))
+        continue;
+      const scope = (_c2 = control.closest) == null ? void 0 : _c2.call(control, '[data-controltype="page"]');
+      if (!visible(scope || control))
+        continue;
+      const id = (_d = control.getAttribute("data-id")) == null ? void 0 : _d.trim();
+      if (!id)
+        continue;
+      const key2 = scope || root2;
+      let ids = pages.get(key2);
+      if (!ids)
+        pages.set(key2, ids = /* @__PURE__ */ new Map());
+      const types = ids.get(id) || [];
+      types.push(type);
+      ids.set(id, types);
+    }
+    return Array.from(pages.values()).flatMap((ids) => Array.from(ids, ([id, types]) => ({ id, types })).filter((c2) => c2.types.length > 1));
+  }
+  async function submitAndVerify(options, beforeDispatch) {
+    var _a2, _b2, _c2;
+    check(options.signal);
+    const before = submittedEvidence();
+    if (completedPage())
+      return { status: "already-submitted", evidence: before };
+    const conflicts = dataSolutionIdentityConflicts();
+    if (conflicts.length)
+      return {
+        status: "incomplete",
+        reason: "duplicate-interaction-id",
+        conflicts,
+        evidence: `课件题目标识重复，提交会覆盖答案：${conflicts.map((c2) => c2.id).join(", ")}`
+      };
+    const submit = submissionAction();
+    if (!submit)
+      return { status: completedPage() ? "already-submitted" : "no-submit", evidence: before };
+    const label = ((_a2 = submit.textContent) == null ? void 0 : _a2.trim()) || "Submit";
+    const control = label.toLowerCase() === "check" ? mirrorSubmitControl(submit) : submit;
+    const wasSubmitted = (_b2 = control == null ? void 0 : control.hasAttribute) == null ? void 0 : _b2.call(control, "data-submitted");
+    await beforeDispatch();
+    check(options.signal);
+    submit.click();
+    let confirmed = false;
+    for (let n2 = 0; n2 < 80; n2++) {
+      check(options.signal);
+      await wait(100);
+      check(options.signal);
+      await beforeDispatch();
+      check(options.signal);
+      const text = document.body.innerText;
+      const failure = (_c2 = text.match(/还有\d+题未完成[^\n]*|请全部完成再提交[^\n]*|提交失败[^\n]*/)) == null ? void 0 : _c2[0];
+      if (failure)
+        return { status: "incomplete", evidence: failure };
+      const confirm = action(/^(继续提交|是|Yes)$/i);
+      if (confirm && /确认提交|确定现在提交|只能提交一次/.test(text)) {
+        if (!options.confirmCourseSubmission)
+          return { status: "confirmation-required", evidence: "" };
+        if (!confirmed) {
+          await beforeDispatch();
+          check(options.signal);
+          confirm.click();
+          confirmed = true;
+        }
+        continue;
+      }
+      const evidence = submittedEvidence();
+      if (wasSubmitted === false && (control == null ? void 0 : control.hasAttribute("data-submitted"))) {
+        return { status: "submitted", evidence: `${label} accepted by course control` };
+      }
+      if (evidence && evidence !== before || completedPage()) {
+        return { status: "submitted", evidence: evidence && evidence !== before ? evidence : `${label} completed; Reset visible` };
+      }
+    }
+    return { status: "unverified", evidence: submittedEvidence() };
+  }
+  async function fillSingleAnswer(answer, kind, page) {
+    var _a2, _b2;
+    if (activityBusy() || ((_a2 = pageWindow.WELearnExercise) == null ? void 0 : _a2.busy) || ((_b2 = pageWindow.WELearnExercise) == null ? void 0 : _b2.managed))
+      throw new Error("连续练习正在运行，请先停止后再单题填入");
+    if (location.href !== page)
+      throw new Error("题目页面已切换，请使用当前页面的答案");
+    const release = acquireActivity();
+    const abort = new AbortController();
+    const cancel = () => abort.abort();
+    window.addEventListener("hashchange", cancel);
+    window.addEventListener("pagehide", cancel);
+    try {
+      const result = await (kind === "ET" ? solveEt : kind === "MANIFEST" ? solveManifest : solveDataSolution)([answer], abort.signal);
+      check(abort.signal);
+      if (location.href !== page)
+        throw new Error("题目页面已切换");
+      if (result.unresolved.length || result.filled !== 1)
+        throw new Error("该题尚无可填入的答案");
+      return result;
+    } finally {
+      window.removeEventListener("hashchange", cancel);
+      window.removeEventListener("pagehide", cancel);
+      release();
+    }
+  }
+  function answerContext(answer) {
+    var _a2, _b2, _c2, _d, _e2;
+    if (typeof answer.manifestContext === "string")
+      return answer.manifestContext;
+    if (answer.type === "adl-self-assessment")
+      return "Self-assessment: supply one-based option numbers in row order, separated by commas. Do not infer personal mastery.\n" + (answer.element.textContent || "").trim();
+    const scopedWriting = writingContext(answer.element);
+    if (scopedWriting !== void 0)
+      return scopedWriting;
+    const scopedLongAnswer = longAnswerContext(answer.element);
+    if (scopedLongAnswer !== void 0)
+      return scopedLongAnswer;
+    const root2 = ((_a2 = answer.element) == null ? void 0 : _a2.closest("et-item,article,section,li")) || ((_b2 = answer.element) == null ? void 0 : _b2.parentElement);
+    if (!root2)
+      return "";
+    const roots = [root2];
+    const prior = root2.previousElementSibling;
+    if (((_d = (_c2 = answer.element).matches) == null ? void 0 : _d.call(_c2, '[data-controltype="writing"] textarea[data-itemtype="textarea"]')) && ((_e2 = root2.matches) == null ? void 0 : _e2.call(root2, "article")) && (prior == null ? void 0 : prior.matches("article")) && prior.querySelector(".directionsubtitle") && prior.querySelector(".writing_tip") && !prior.querySelector('input,textarea,select,[contenteditable],[data-controltype="writing"]')) {
+      const editors = root2.querySelectorAll('[data-controltype="writing"] textarea[data-itemtype="textarea"]');
+      if (editors.length === 1 && editors[0] === answer.element)
+        roots.unshift(prior);
+    }
+    return roots.map((part) => {
+      var _a3;
+      const copy2 = (_a3 = part.cloneNode) == null ? void 0 : _a3.call(part, true);
+      if (!copy2)
+        return (part.textContent || "").trim();
+      copy2.querySelectorAll('script,style,output,.video-js,.audio_play_box,et-video,et-audio,et-my-words,et-item > .controls,[data-itemtype="result"],[data-controltype="submitinfo"],.cmdbox,' + ANSWER_OVERLAYS).forEach((node2) => node2.remove());
+      copy2.querySelectorAll("input,textarea,[contenteditable]").forEach((node2) => {
+        node2.textContent = "";
+      });
+      return (copy2.textContent || "").replace(/\s+/g, " ").trim();
+    }).filter(Boolean).join(" ");
+  }
+  function longAnswerContext(element) {
+    var _a2;
+    if (!((_a2 = element == null ? void 0 : element.matches) == null ? void 0 : _a2.call(element, "textarea[data-solution]")))
+      return void 0;
+    const control = element.closest('[data-controltype="fillinglong"]');
+    const row = control == null ? void 0 : control.closest(".p.filling.normal_filling");
+    if (!row)
+      return void 0;
+    const article = row.closest("article");
+    const fields = row.querySelectorAll("textarea[data-solution]");
+    if (!article || fields.length !== 1 || fields[0] !== element)
+      return "";
+    const clean = (source) => {
+      const copy2 = source.cloneNode(true);
+      copy2.querySelectorAll('script,style,output,input,textarea,select,[contenteditable],[data-itemtype="result"],.cmdbox,[data-controltype="submitinfo"],.script_note,.script_content,' + ANSWER_OVERLAYS).forEach((node2) => node2.remove());
+      copy2.querySelectorAll("p,div,li,tr,td,th,br").forEach((node2) => node2.append(copy2.ownerDocument.createTextNode(" ")));
+      return (copy2.textContent || "").replace(/\s+/g, " ").trim();
+    };
+    const sharedCopy = article.cloneNode(true);
+    sharedCopy.querySelectorAll(".p.filling.normal_filling").forEach((node2) => node2.remove());
+    if (sharedCopy.querySelector('textarea[data-solution],[data-controltype="choice"],[data-controltype="filling"]'))
+      return "";
+    const question = clean(row);
+    if (!question || /^\d+[.)]?\s*$/.test(question))
+      return "";
+    const shared = clean(sharedCopy);
+    return `Current question (answer only this question): ${question}` + (shared ? `
+Shared material: ${shared}` : "");
+  }
+  function questionForAnswer(answer, page) {
+    var _a2;
+    return {
+      id: ((_a2 = answer.element) == null ? void 0 : _a2.id) || `${answer.type}:${answer.index}`,
+      type: answer.type,
+      context: answerContext(answer).slice(0, 24e3),
+      courseUrl: page
+    };
+  }
+  function answerSignature(answer, sourceText) {
+    var _a2;
+    return JSON.stringify([answer.type, sourceText, (_a2 = answer.element) == null ? void 0 : _a2.id, answerContext(answer)]);
+  }
+  function answerPreparationGuard(answers, page, signal) {
+    const selector2 = "input,textarea,select,[contenteditable]";
+    const controls = (element) => {
+      var _a2, _b2;
+      return ((_a2 = element.matches) == null ? void 0 : _a2.call(element, selector2)) ? [element] : Array.from(((_b2 = element.querySelectorAll) == null ? void 0 : _b2.call(element, selector2)) || []);
+    };
+    const value = (element) => {
+      var _a2;
+      return JSON.stringify([
+        element.value,
+        element.checked,
+        element.disabled,
+        element.readOnly,
+        ((_a2 = element.hasAttribute) == null ? void 0 : _a2.call(element, "contenteditable")) ? element.textContent : void 0
+      ]);
+    };
+    const snapshots = answers.map((answer) => {
+      var _a2, _b2;
+      const element = answer.element;
+      return {
+        answer,
+        element,
+        parent: element == null ? void 0 : element.parentElement,
+        source: answer.text,
+        signature: answerSignature(answer, answer.text),
+        declared: (_a2 = element == null ? void 0 : element.getAttribute) == null ? void 0 : _a2.call(element, "data-solution"),
+        selected: (_b2 = element == null ? void 0 : element.getAttribute) == null ? void 0 : _b2.call(element, "data-choiced"),
+        inputs: element ? controls(element).map((control) => ({ control, value: value(control) })) : []
+      };
+    });
+    return () => {
+      var _a2, _b2, _c2;
+      check(signal);
+      if (location.href !== page)
+        throw new Error("Course changed during answer preparation");
+      for (const snapshot2 of snapshots) {
+        const { answer, element } = snapshot2;
+        if ((element == null ? void 0 : element.isConnected) === false || (element == null ? void 0 : element.parentElement) !== snapshot2.parent || answerSignature(answer, snapshot2.source) !== snapshot2.signature || ((_a2 = element == null ? void 0 : element.getAttribute) == null ? void 0 : _a2.call(element, "data-solution")) !== snapshot2.declared || ((_b2 = element == null ? void 0 : element.getAttribute) == null ? void 0 : _b2.call(element, "data-choiced")) !== snapshot2.selected)
+          throw new Error("题目或控件在等待答案时发生变化，请重新运行当前页");
+        const current = element ? controls(element) : [];
+        if (current.length !== snapshot2.inputs.length || current.some((control, index2) => control !== snapshot2.inputs[index2].control || value(control) !== snapshot2.inputs[index2].value))
+          throw new Error("输入控件或已填写内容在等待答案时发生变化，请重新运行当前页");
+        (_c2 = answer.assertCurrent) == null ? void 0 : _c2.call(answer);
+      }
+    };
+  }
+  async function runExercisePage(options = {}) {
+    var _a2, _b2, _c2;
+    const release = acquireActivity();
+    const page = location.href;
+    try {
+      check(options.signal);
+      await waitForCourseReady(options.signal);
+      if (hasAppOnlyExercise())
+        return {
+          kind: "APP_ONLY",
+          page,
+          filled: 0,
+          testAnswersUsed: 0,
+          unresolved: [],
+          submission: { status: "app-required", evidence: "This exercise explicitly requires the WE Learn mobile app" }
+        };
+      const recovery = submissionAction() || vocabularyPracticeAvailable() || completedPage() ? await currentSubmissionRecovery().inspect() : { state: "clear" };
+      if (unchangedAcceptedAssessment(recovery, page))
+        return {
+          kind: "COMPLETED",
+          page,
+          filled: 0,
+          testAnswersUsed: 0,
+          unresolved: [],
+          submission: restoredSubmission(recovery)
+        };
+      if (recovery.state === "blocked" && (options.submit || recovery.attemptId) && !(recovery.reason === "accepted-unverified" && completedPage()))
+        return {
+          kind: "SAVE_FAILED",
+          page,
+          filled: 0,
+          testAnswersUsed: 0,
+          unresolved: [],
+          submission: recoveryOutcome(recovery)
+        };
+      if (await prepareWriting(options.signal) === "completed")
+        return {
+          kind: "WRITING",
+          page,
+          filled: 0,
+          testAnswersUsed: 0,
+          unresolved: [],
+          submission: recovery.reason === "accepted-unverified" ? restoredSubmission(recovery) : { status: "already-submitted", evidence: ((_a2 = document.querySelector("#divSubmitInfoShow")) == null ? void 0 : _a2.textContent) || "" }
+        };
+      if (vocabularyPracticeAvailable()) {
+        if (!options.submit)
+          return {
+            kind: "VOCABULARY",
+            page,
+            filled: 0,
+            testAnswersUsed: 0,
+            unresolved: [],
+            submission: { status: "not-requested", evidence: "Vocabulary choices submit immediately; submit mode is required" }
+          };
+        let saveStatus;
+        return submissionRecovery(pageWindow, "vocabulary").run("vocabulary", async (beforeDispatch) => {
+          const finish = observePersistence();
+          try {
+            const result = await runVocabularyPractice(options.signal, beforeDispatch);
+            const persistence = finish();
+            return { ...result, submission: { ...result.submission, status: persistenceSubmissionStatus(persistence.status) || result.submission.status, persistence } };
+          } finally {
+            saveStatus = finish().status;
+          }
+        }, () => saveStatus).then((result) => "kind" in result ? result : { kind: "VOCABULARY", page, filled: 0, testAnswersUsed: 0, unresolved: [], submission: result });
+      }
+      if (completedPage()) {
+        const upload = inspectUpload();
+        if (upload)
+          return {
+            kind: "UPLOAD",
+            page,
+            filled: 0,
+            testAnswersUsed: 0,
+            unresolved: [],
+            upload,
+            submission: { status: "needs-upload", evidence: upload.reason }
+          };
+        if (hasRecordingTask()) {
+          const recording = inspectRecording();
+          return {
+            kind: "SPEAKING",
+            page,
+            filled: 0,
+            testAnswersUsed: 0,
+            unresolved: [],
+            recording,
+            submission: { status: "needs-recording", evidence: recording.reason }
+          };
+        }
+        return { kind: "COMPLETED", page, filled: 0, testAnswersUsed: 0, unresolved: [], submission: recovery.reason === "accepted-unverified" ? restoredSubmission(recovery) : { status: "already-submitted", evidence: submittedEvidence() || "Native submission state restored" } };
+      }
+      const start = document.querySelector('button[data-click="CourseService.controlTypes.gdctestmyself.events.___pretest_start"]');
+      if (start && visible(start)) {
+        if (!options.startCourseTest)
+          return { kind: "COURSE_TEST", page, filled: 0, testAnswersUsed: 0, unresolved: [], submission: { status: "start-required", evidence: "Course diagnostic test requires explicit startCourseTest" } };
+        start.click();
+        for (let n2 = 0; n2 < 80 && visible(start); n2++) {
+          check(options.signal);
+          await wait(100);
+          if (/诊断性测试只能提交一次，现在开始测试吗/.test(document.body.innerText))
+            (_b2 = action(/^Yes$/i)) == null ? void 0 : _b2.click();
+        }
+        if (visible(start))
+          throw new Error("Course diagnostic test did not load");
+      }
+      const written = /* @__PURE__ */ new WeakMap();
+      let totalFilled = 0;
+      let totalTestAnswers = 0;
+      for (let screen = 0; ; screen++) {
+        const { kind, answers: parsed, recordingRequired, upload } = await readExercise(options.signal);
+        const sources = new Map(parsed.map((answer) => [answer, answer.text]));
+        const answers = parsed.filter((answer) => !answer.element || written.get(answer.element) !== answerSignature(answer, answer.text));
+        if (((_c2 = options.answerProvider) == null ? void 0 : _c2.collect) && !options.testAnswers && !start) {
+          const references = answers.filter((a2) => {
+            var _a3;
+            return !a2.unsupported && !a2.needsAnswer && ((_a3 = a2.text) == null ? void 0 : _a3.trim()) && !["adl-self-assessment", "et-reference"].includes(a2.type);
+          }).map((a2) => ({ question: questionForAnswer(a2, page), answer: a2.text, kind })).filter((r2) => r2.question.context.trim());
+          if (references.length) {
+            const current = answerPreparationGuard(parsed, page, options.signal);
+            for (let offset = 0; offset < references.length; offset += 100) {
+              current();
+              await options.answerProvider.collect(references.slice(offset, offset + 100), options.signal);
+            }
+            current();
+          }
+        }
+        const missing = answers.filter((a2) => {
+          var _a3;
+          return a2.type !== "et-reference" && !a2.unsupported && !((_a3 = a2.text) == null ? void 0 : _a3.trim());
+        });
+        const assertPrepared = options.answerProvider && missing.length ? answerPreparationGuard(parsed, page, options.signal) : void 0;
+        let testAnswersUsed = 0;
+        for (const answer of missing) {
+          check(options.signal);
+          if (kind === "ET" && ["et-blank", "et-textarea"].includes(answer.type) && unusedChoiceBlank(answer, answers))
+            continue;
+          if (!options.answerProvider) {
+            if (options.testAnswers && ["open", "blank", "et-blank", "et-textarea"].includes(answer.type)) {
+              answer.text = ["open", "et-textarea"].includes(answer.type) ? "I believe that clear goals and regular practice can help us make steady progress. We should learn from our experiences and remain open to new ideas." : "learning";
+              testAnswersUsed++;
+            }
+            continue;
+          }
+          const question = questionForAnswer(answer, page);
+          if (!question.context.trim())
+            continue;
+          assertPrepared == null ? void 0 : assertPrepared();
+          const result2 = await requestAnswer(options.answerProvider, question, options.signal);
+          assertPrepared == null ? void 0 : assertPrepared();
+          if (result2 == null ? void 0 : result2.trim())
+            answer.text = result2.trim();
+        }
+        check(options.signal);
+        if (location.href !== page)
+          throw new Error("Course changed during answer preparation");
+        assertPrepared == null ? void 0 : assertPrepared();
+        const solved = kind === "ET" ? await solveEt(answers, options.signal) : kind === "DATA_SOLUTION" ? await solveDataSolution(answers, options.signal) : kind === "MANIFEST" ? await solveManifest(answers, options.signal) : { filled: 0, unresolved: [] };
+        check(options.signal);
+        if (location.href !== page)
+          throw new Error("Course changed during answer entry");
+        for (const answer of answers) {
+          if (answer.element && !solved.unresolved.includes(answer))
+            written.set(answer.element, answerSignature(answer, sources.get(answer)));
+        }
+        totalFilled += solved.filled;
+        totalTestAnswers += testAnswersUsed;
+        const result = { kind, page, screensProcessed: screen + 1, filled: totalFilled, testAnswersUsed: totalTestAnswers, unresolved: solved.unresolved.map((a2) => ({ index: a2.index, type: a2.type })), missingQuestions: solved.unresolved.filter((a2) => {
+          var _a3;
+          return a2.needsAnswer || !((_a3 = a2.text) == null ? void 0 : _a3.trim());
+        }).map((a2) => questionForAnswer(a2, page)), ...recordingRequired ? { recording: inspectRecording() } : {}, ...upload ? { upload } : {}, submission: { status: "not-requested", evidence: "" } };
+        if (solved.unresolved.length) {
+          result.missingQuestions = result.missingQuestions.filter((question) => !answers.some((a2) => a2.unsupported && questionForAnswer(a2, page).id === question.id));
+          result.submission.status = solved.unresolved.some((a2) => a2.unsupported) ? "unsupported-questions" : "needs-answer";
+          return result;
+        }
+        if (upload) {
+          result.submission = { status: "needs-upload", evidence: upload.reason };
+          return result;
+        }
+        if (recordingRequired) {
+          result.submission = { status: "needs-recording", evidence: result.recording.reason };
+          return result;
+        }
+        if (!parsed.some((a2) => a2.type !== "et-reference")) {
+          result.submission.status = action(/^(Submit|提交|Check)$/i) ? "unsupported-questions" : "no-questions";
+          if (result.submission.status === "unsupported-questions") {
+            result.submission.evidence = "A grading action is visible but no supported questions were parsed";
+            return result;
+          }
+        }
+        if (!options.submit)
+          return result;
+        if (submissionAction()) {
+          const assessment = answers.length === 1 && ["et-checking", "adl-self-assessment"].includes(answers[0].type) ? answers[0] : void 0;
+          const remembered = assessment && submittedAssessments.get(assessment.element);
+          if (remembered && remembered.page === page && remembered.text === assessment.text && remembered.evidence && remembered.evidence === submittedEvidence()) {
+            result.submission = { status: "already-submitted", evidence: remembered.evidence };
+            return result;
+          }
+          result.submission = await submitExercise(options);
+          const assessmentEvidence = assessment && submittedEvidence();
+          if (assessment && result.submission.status === "submitted" && assessmentEvidence)
+            submittedAssessments.set(assessment.element, { page, text: assessment.text, evidence: assessmentEvidence });
+          return result;
+        }
+        const next2 = action(/^(Next|Continue|下一页|继续)$/i);
+        if (!next2) {
+          if (result.submission.status !== "no-questions")
+            result.submission.status = "no-submit";
+          return result;
+        }
+        if (screen >= 30) {
+          result.submission = { status: "navigation-limit", evidence: "Reached 30 in-page transitions without a final submit action" };
+          return result;
+        }
+        check(options.signal);
+        const prior = document.body.innerText;
+        next2.click();
+        for (let n2 = 0; n2 < 30 && document.body.innerText === prior; n2++) {
+          check(options.signal);
+          await wait(100);
+        }
+        if (document.body.innerText === prior)
+          throw new Error("In-page navigation did not advance");
+        if (location.href !== page)
+          throw new Error("Unexpected course navigation before submission");
+      }
+    } finally {
+      release();
+    }
   }
   async function initialCourseCatalog() {
     const catalog = await WELearnAPI.getCourseCatalog();
@@ -2766,22 +5393,17 @@ var __publicField = (obj, key, value) => {
     });
   }
   const PARSER = new DOMParser();
-  async function queryData(answerUrl) {
-    const response = await fetch(answerUrl);
+  async function queryData(answerUrl, signal) {
+    const response = await fetch(answerUrl, { signal });
+    if (!response.ok)
+      throw new Error(`Course resource HTTP ${response.status}`);
     const text = await response.text();
     let htmlDom = PARSER.parseFromString(text, "text/html");
     logger.debug(htmlDom);
     return htmlDom;
   }
-  async function queryManifest(manifestUrl, identifier2, courseInfo) {
-    const response = await fetch(manifestUrl);
-    const text = await response.text();
-    let selector = `resource[identifier="${identifier2}"] file`;
-    let resource = PARSER.parseFromString(text, "text/html").querySelector(selector).getAttribute("href");
-    let answerUrl = `https://centercourseware.sflep.com/${courseInfo}/${resource}`;
-    return queryData(answerUrl);
-  }
-  async function outputAnswers(answers) {
+  function outputAnswers(answers, page, kind, filled = []) {
+    var _a2;
     for (const answer of answers) {
       if (store.userSettings.autoSolve)
         ;
@@ -2789,26 +5411,38 @@ var __publicField = (obj, key, value) => {
         content: {
           order: `${String(answer.index).padStart(2, "0")}`,
           info: {
-            content: "标答"
+            content: answer.answerSource === "publisher-example" ? "参考" : "标答"
           },
           answerText: answer.text,
           raw: {
             element: answer.element
           },
           solve: {
-            couldSolve: true,
-            hasSolved: true,
-            solveThis: async () => {
-              logger.debug("solve this");
+            couldSolve: !!kind && !!((_a2 = answer.text) == null ? void 0 : _a2.trim()) && !answer.unsupported && answer.type !== "et-reference",
+            hasSolved: filled.includes(answer),
+            solveThis: async (text) => {
+              if (!kind)
+                throw new Error("该题型尚未接入单题填入");
+              await fillSingleAnswer({ ...answer, text }, kind, page);
             }
           }
         }
       });
       answer.element.tagName;
-      await sleep(CONSTANT.QUERY_INTERVAL);
     }
   }
-  async function determineCourseType(iframeUrl) {
+  async function determineCourseType(iframeUrl, signal) {
+    const release = acquireActivity();
+    try {
+      await determineCurrentCourseType(iframeUrl, signal);
+    } finally {
+      release();
+    }
+  }
+  async function determineCurrentCourseType(iframeUrl, signal) {
+    await waitForCourseReady(signal);
+    if (location.href !== iframeUrl)
+      return;
     let courseInfo = /com\/(.*?)\//.exec(iframeUrl)[1];
     courseInfo = decodeURI(courseInfo);
     logger.debug(courseInfo);
@@ -2817,112 +5451,1336 @@ var __publicField = (obj, key, value) => {
       identifier2 = /#(.*)\?/.exec(iframeUrl)[1];
     } catch (error) {
     }
-    let manifestUrl = `https://centercourseware.sflep.com/${courseInfo}/resource/manifest.xml`;
     let answerUrl = `https://centercourseware.sflep.com/${courseInfo}/data${identifier2}.html`;
     let dom;
     let answers = [];
-    let hasAnswer = false;
+    let kind;
+    let filled = [];
+    const current = () => !(signal == null ? void 0 : signal.aborted) && location.href === iframeUrl;
     if (MANIFEST.includes(courseInfo)) {
-      dom = await queryManifest(manifestUrl, identifier2, courseInfo);
+      dom = await readManifestResource(signal);
+      if (!current())
+        return;
+      kind = "MANIFEST";
       answers = parseManifest(dom);
       if (document.querySelector('div[id^="word"]'))
         parseWordTest();
-      if (store.userSettings.autoSolve)
-        solveManifest(answers);
-    } else if (ET.includes(courseInfo)) {
-      dom = await queryData(answerUrl);
+      if (store.userSettings.autoSolve) {
+        const result = await solveManifest(answers, signal);
+        filled = answers.filter((a2) => !result.unresolved.includes(a2));
+      }
+    } else if (ET.includes(courseInfo) || document.querySelector("et-blank,et-choice,et-tof,et-select,et-matching,et-sort,et-checking")) {
+      dom = await queryData(answerUrl, signal);
+      if (!current())
+        return;
+      kind = "ET";
       answers = parseEt(dom);
-      if (store.userSettings.autoSolve)
-        solveEt(answers);
-    } else if (DATA_SOLUTION.includes(courseInfo)) {
-      setTimeout(() => {
-        answers = parseDataSolution();
-        logger.debug(answers);
-        if (answers.length) {
-          outputAnswers(answers);
-          if (store.userSettings.autoSolve)
-            solveDataSolution(answers);
-        } else {
-          if (!hasAnswer) {
-            logger.info({ content: "此页面已适配，无答案" });
-          }
-        }
-      }, 2e3);
+      if (store.userSettings.autoSolve) {
+        const result = await solveEt(answers, signal);
+        filled = answers.filter((a2) => a2.type !== "et-reference" && !result.unresolved.includes(a2));
+      }
+    } else if (DATA_SOLUTION.includes(courseInfo) || document.querySelector("[data-solution]") || document.querySelector(".self_assessment")) {
+      kind = "DATA_SOLUTION";
+      if (!current())
+        return;
+      answers = parseDataSolution();
+      if (store.userSettings.autoSolve) {
+        const result = await solveDataSolution(answers, signal);
+        filled = answers.filter((a2) => !result.unresolved.includes(a2));
+      }
+      if (!answers.length)
+        logger.info({ content: hasAppOnlyExercise() ? "请在 WE Learn 手机应用中完成这页练习。" : document.querySelector('[data-controltype="writing"]') ? "本页有写作练习。" : "此页面已适配，无答案" });
     } else if (READING.includes(courseInfo)) {
       let answerUrl2 = location.href.split("&")[0].replace("web.html?courseurl=", "data/") + ".xml";
-      dom = await queryData(answerUrl2);
+      dom = await queryData(answerUrl2, signal);
+      if (!current())
+        return;
       answers = parseReading(dom);
     } else {
-      logger.info({ content: `未适配的课程类型，请在Github反馈` });
-      logger.info({ content: `${courseInfo}` });
-      logger.info({ content: `注意页面上是否有二维码，且注明需在app中使用，这种题型只能用app` });
+      logger.info({ content: vocabularyPracticeAvailable() ? "本页有词汇练习。" : hasRecordingTask() || inspectUpload() ? "本页需要录音或上传作品，请在课程页完成。" : "本页未找到可填写的题目。" });
       logger.debug("未处理的课程类型");
       logger.debug(courseInfo);
       logger.debug(identifier2);
     }
     logger.debug(answers);
-    if (answers.length) {
-      hasAnswer = true;
-      outputAnswers(answers);
+    if (answers.length && current()) {
+      outputAnswers(answers, iframeUrl, kind, filled);
     }
   }
-  if (location.href.includes("centercourseware.sflep.com")) {
-    let watcher2 = function() {
-      let currentUrl = location.href;
-      logger.debug(currentUrl);
-      if (currentUrl != bufferUrl) {
-        store.clearLogs();
-        determineCourseType(currentUrl);
+  const CHANNEL$1 = "WELearnHelper.exercise.v1";
+  const DESKTOP_COURSE_ORIGIN = "https://centercourseware.sflep.com";
+  const APP_COURSE_ORIGIN = "https://appcourse.sflep.com";
+  const HOST_ORIGIN = "https://welearn.sflep.com";
+  const FRAME_READY_TIMEOUT_MS = 3e4;
+  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  function coursePageKey(page) {
+    try {
+      const url = new URL(page);
+      if (![DESKTOP_COURSE_ORIGIN, APP_COURSE_ORIGIN].includes(url.origin) || url.username || url.password)
+        return;
+      url.searchParams.delete("nocache");
+      const question = url.hash.indexOf("?");
+      if (question >= 0) {
+        const route = url.hash.slice(0, question);
+        const parameters = new URLSearchParams(url.hash.slice(question + 1));
+        parameters.delete("nocache");
+        const query = parameters.toString();
+        url.hash = route + (query ? "?" + query : "");
       }
-      bufferUrl = currentUrl;
+      return url.href;
+    } catch {
+      return;
+    }
+  }
+  function validQuestion(question, page) {
+    return !!question && question.courseUrl === page && typeof question.id === "string" && question.id.length > 0 && question.id.length <= 1e3 && typeof question.type === "string" && question.type.length > 0 && question.type.length <= 100 && typeof question.context === "string" && question.context.length <= 24e3;
+  }
+  function questionKey(question) {
+    return JSON.stringify([question.courseUrl, question.id, question.type, question.context]);
+  }
+  function validAnswerRequest(value) {
+    return !!value && typeof value.id === "string" && value.id.length > 0 && value.id.length <= 100 && typeof value.page === "string" && !!coursePageKey(value.page) && Array.isArray(value.questions) && value.questions.length > 0 && value.questions.length <= 200 && value.questions.every((question) => validQuestion(question, value.page)) && new Set(value.questions.map(questionKey)).size === value.questions.length && (value.answers === void 0 || Array.isArray(value.answers) && value.answers.length === value.questions.length && value.answers.every((answer) => typeof answer === "string" && answer.length <= 2e4));
+  }
+  function validRecovery(value) {
+    return !!value && ["clear", "blocked", "retry-authorized"].includes(value.state) && (value.reason === void 0 || ["identity-unavailable", "storage-unavailable", "lock-unavailable", "crypto-unavailable", "active", "uncertain", "accepted-unverified", "record-invalid", "context-changed"].includes(value.reason)) && (value.attemptId === void 0 || typeof value.attemptId === "string" && /^[A-Za-z0-9_.-]{1,160}$/.test(value.attemptId)) && (value.updatedAt === void 0 || Number.isSafeInteger(value.updatedAt) && value.updatedAt >= 0) && (value.saveStatus === void 0 || ["unverified", "trial-no-save", "commit-failed", "save-rejected", "save-uncertain", "save-accepted-unverified", "commit-accepted-unverified"].includes(value.saveStatus)) && (value.nativeRestored === void 0 || typeof value.nativeRestored === "boolean") && (value.sameDocument === void 0 || typeof value.sameDocument === "boolean");
+  }
+  function validCoursePanelState(value) {
+    return !!value && ["idle", "running", "navigating", "stopped", "pending", "finished", "error"].includes(value.status) && ["processed", "submitted", "pending"].every((key2) => Number.isSafeInteger(value[key2]) && value[key2] >= 0 && value[key2] <= 200) && value.submitted + value.pending <= value.processed && (value.outstanding === void 0 || Array.isArray(value.outstanding) && value.outstanding.every((page) => page && typeof page.page === "string" && !!coursePageKey(page.page) && typeof page.label === "string" && typeof page.status === "string" && (page.canVisit === void 0 || typeof page.canVisit === "boolean"))) && (value.answerRequest === void 0 || validAnswerRequest(value.answerRequest)) && (value.canContinue === void 0 || typeof value.canContinue === "boolean") && (value.lastStatus === void 0 || typeof value.lastStatus === "string") && (value.error === void 0 || typeof value.error === "string") && (value.recovery === void 0 || validRecovery(value.recovery)) && (value.evidence === void 0 || value.evidence && Number.isSafeInteger(value.evidence.filled) && value.evidence.filled >= 0 && value.evidence.filled <= 1e4 && ["accepted", "restored", "unverified"].includes(value.evidence.native) && ["unverified", "trial-no-save", "commit-failed", "save-rejected", "save-uncertain", "save-accepted-unverified", "commit-accepted-unverified"].includes(value.evidence.save) && ["unverified", "native-restored"].includes(value.evidence.readback));
+  }
+  function copyPanelState(state) {
+    var _a2, _b2;
+    return {
+      ...state,
+      recovery: state.recovery && { ...state.recovery },
+      evidence: state.evidence && { ...state.evidence },
+      outstanding: (_a2 = state.outstanding) == null ? void 0 : _a2.map((page) => ({ ...page })),
+      answerRequest: state.answerRequest && { ...state.answerRequest, questions: state.answerRequest.questions.map((question) => ({ ...question })), answers: (_b2 = state.answerRequest.answers) == null ? void 0 : _b2.slice() }
     };
-    let bufferUrl = "";
-    setInterval(watcher2, 200);
-    initialCourseCatalog();
   }
-  function generateRandomInterval() {
-    let rate = 1;
-    const { randomRefresh, refreshIntervalMin, refreshIntervalMax } = store.userSettings;
-    if (randomRefresh) {
-      rate = Math.random();
-      let currentRate = refreshIntervalMin / refreshIntervalMax;
-      if (rate < currentRate)
-        rate = currentRate;
+  function installCourseRunner() {
+    if (pageWindow.WELearnExercise)
+      return;
+    const mobileHost = location.origin === HOST_ORIGIN && /^\/app\/(?:onlineCourse|TryCourse)\.aspx$/i.test(location.pathname);
+    const COURSE_ORIGIN = mobileHost || location.origin === APP_COURSE_ORIGIN ? APP_COURSE_ORIGIN : DESKTOP_COURSE_ORIGIN;
+    if (location.origin === COURSE_ORIGIN && window.parent !== window) {
+      const documentId = crypto.randomUUID();
+      let identityPending;
+      let documentActive = true;
+      window.addEventListener("pagehide", () => {
+        documentActive = false;
+      });
+      registerSubmissionIdentityBridge(pageWindow, () => {
+        if (!documentActive)
+          return Promise.resolve(void 0);
+        const currentDocument = pageWindow.document, page = location.href;
+        if ((identityPending == null ? void 0 : identityPending.page) === page && identityPending.document === currentDocument)
+          return identityPending.promise;
+        const promise = new Promise((resolve) => {
+          const id = crypto.randomUUID();
+          let settled = false;
+          const finish = (key2) => {
+            if (settled)
+              return;
+            settled = true;
+            clearTimeout(timer);
+            window.removeEventListener("message", listener);
+            window.removeEventListener("hashchange", changed);
+            window.removeEventListener("pagehide", changed);
+            resolve(documentActive && pageWindow.document === currentDocument && location.href === page ? key2 : void 0);
+          };
+          const changed = () => finish();
+          const listener = (event) => {
+            var _a2;
+            if (event.source !== window.parent || event.origin !== HOST_ORIGIN || ((_a2 = event.data) == null ? void 0 : _a2.channel) !== CHANNEL$1 || event.data.command !== "submission-identity-result" || event.data.id !== id || event.data.documentId !== documentId || event.data.page !== page)
+              return;
+            finish(typeof event.data.key === "string" && /^[a-f0-9]{64}$/.test(event.data.key) ? event.data.key : void 0);
+          };
+          const timer = setTimeout(changed, 3e3);
+          window.addEventListener("message", listener);
+          window.addEventListener("hashchange", changed, { once: true });
+          window.addEventListener("pagehide", changed, { once: true });
+          window.parent.postMessage({ channel: CHANNEL$1, command: "submission-identity", id, page, documentId }, HOST_ORIGIN);
+        });
+        const pending2 = identityPending = { page, document: currentDocument, promise };
+        void promise.then(() => {
+          if (identityPending === pending2)
+            identityPending = void 0;
+        });
+        return promise;
+      });
+      let provider2;
+      let active2;
+      let managed = false;
+      let panelState2;
+      const panelListeners2 = /* @__PURE__ */ new Set();
+      const remoteProvider = (runId) => {
+        const request22 = (command, payload, signal) => new Promise((resolve, reject) => {
+          const id = crypto.randomUUID();
+          const finish = () => {
+            clearTimeout(timer);
+            window.removeEventListener("message", listener);
+            signal == null ? void 0 : signal.removeEventListener("abort", cancel);
+          };
+          const cancel = () => {
+            finish();
+            reject(new Error("Exercise run cancelled"));
+          };
+          const listener = (event) => {
+            var _a2;
+            if (event.source !== window.parent || event.origin !== HOST_ORIGIN || ((_a2 = event.data) == null ? void 0 : _a2.channel) !== CHANNEL$1 || event.data.id !== id)
+              return;
+            finish();
+            event.data.error ? reject(new Error(event.data.error)) : resolve(event.data.answer);
+          };
+          const timer = setTimeout(() => {
+            finish();
+            reject(new Error("Host answer provider timed out"));
+          }, 6e4);
+          window.addEventListener("message", listener);
+          signal == null ? void 0 : signal.addEventListener("abort", cancel, { once: true });
+          window.parent.postMessage({ channel: CHANNEL$1, command, id, runId, ...payload }, HOST_ORIGIN);
+        });
+        const enrich = (question) => ({ ...question, provenance: captureProvenance(typeof document === "undefined" ? void 0 : document, location.href) });
+        const remote = (question, signal) => request22("answer", { question: enrich(question) }, signal);
+        remote.collect = (references, signal) => {
+          const provenance = captureProvenance(typeof document === "undefined" ? void 0 : document, location.href);
+          return request22("collect-references", { references: references.map((r2) => ({ ...r2, question: { ...r2.question, provenance } })) }, signal);
+        };
+        return remote;
+      };
+      const api = {
+        subscribeCourseState(listener) {
+          panelListeners2.add(listener);
+          if (panelState2)
+            listener(copyPanelState(panelState2));
+          window.parent.postMessage({ channel: CHANNEL$1, command: "panel-state", page: location.href }, HOST_ORIGIN);
+          return () => {
+            panelListeners2.delete(listener);
+          };
+        },
+        controlCourse(command, options) {
+          window.parent.postMessage({ channel: CHANNEL$1, command: `panel-${command}`, page: location.href, options }, HOST_ORIGIN);
+        },
+        supplyAnswers(requestId, answers) {
+          window.parent.postMessage({ channel: CHANNEL$1, command: "panel-answers", page: location.href, requestId, answers }, HOST_ORIGIN);
+        },
+        visitPending(pendingPage) {
+          window.parent.postMessage({ channel: CHANNEL$1, command: "panel-visit-pending", page: location.href, pendingPage }, HOST_ORIGIN);
+        },
+        async recheckSubmission() {
+          window.parent.postMessage({ channel: CHANNEL$1, command: "panel-recheck-submission", page: location.href }, HOST_ORIGIN);
+        },
+        async authorizeSubmissionRetry(attemptId) {
+          window.parent.postMessage({ channel: CHANNEL$1, command: "panel-authorize-retry", page: location.href, attemptId }, HOST_ORIGIN);
+        },
+        get busy() {
+          return !!active2 || activityBusy();
+        },
+        get managed() {
+          return managed;
+        },
+        get outstanding() {
+          var _a2;
+          return ((_a2 = panelState2 == null ? void 0 : panelState2.outstanding) == null ? void 0 : _a2.map((page) => ({ ...page }))) || [];
+        },
+        setAnswerProvider(value) {
+          provider2 = value;
+        },
+        async run(options = {}, source = provider2) {
+          if (active2)
+            throw new Error("Course automation already running");
+          if (options.expectedPage && options.expectedPage !== location.href)
+            throw new Error("Course page changed before execution");
+          active2 = new AbortController();
+          try {
+            return await runExercisePage({ submit: true, confirmCourseSubmission: options.confirmCourseSubmission, testAnswers: options.testAnswers, startCourseTest: options.startCourseTest, answerProvider: source, signal: active2.signal });
+          } finally {
+            active2 = void 0;
+          }
+        },
+        stop() {
+          active2 == null ? void 0 : active2.abort();
+        }
+      };
+      window.addEventListener("hashchange", () => {
+        api.stop();
+        window.parent.postMessage({ channel: CHANNEL$1, command: "panel-state", page: location.href }, HOST_ORIGIN);
+      });
+      window.addEventListener("pagehide", () => {
+        api.stop();
+        window.parent.postMessage({ channel: CHANNEL$1, command: "document-leaving", documentId }, HOST_ORIGIN);
+      });
+      pageWindow.WELearnExercise = api;
+      window.addEventListener("message", async (event) => {
+        var _a2, _b2;
+        if (event.origin !== HOST_ORIGIN || event.source !== window.parent || ((_a2 = event.data) == null ? void 0 : _a2.channel) !== CHANNEL$1)
+          return;
+        const { id, command, options } = event.data;
+        if (command === "page-provenance") {
+          if (event.data.page === location.href && event.data.documentId === documentId && ((_b2 = event.data.provenance) == null ? void 0 : _b2.version) === 1 && Array.isArray(event.data.provenance.evidence))
+            receiveHostProvenance(location.href, event.data.provenance);
+          return;
+        }
+        if (command === "panel-state") {
+          if (validCoursePanelState(event.data.state)) {
+            panelState2 = copyPanelState(event.data.state);
+            for (const listener of panelListeners2)
+              listener(copyPanelState(panelState2));
+          }
+          return;
+        }
+        if (command === "release-navigation") {
+          releaseNavigation(id);
+          return;
+        }
+        if (command === "reserve-navigation") {
+          const ready = typeof id === "string" && !active2 && !managed && reserveNavigation(id);
+          window.parent.postMessage({ channel: CHANNEL$1, id, result: { ready, page: location.href, lease: id } }, HOST_ORIGIN);
+          return;
+        }
+        if (command === "stop" || command === "release") {
+          managed = false;
+          api.stop();
+          return;
+        }
+        if (command === "inspect-recovery" || command === "authorize-retry") {
+          try {
+            if (active2 || managed || activityBusy() || navigationPending())
+              throw new Error("Course automation already running");
+            if (command === "authorize-retry" && typeof (options == null ? void 0 : options.recoveryAttemptId) !== "string")
+              throw new Error("Invalid submission attempt");
+            const result = command === "inspect-recovery" ? await inspectSubmissionRecovery() : await authorizeSubmissionRetry(options.recoveryAttemptId);
+            window.parent.postMessage({ channel: CHANNEL$1, id, result }, HOST_ORIGIN);
+          } catch (error) {
+            window.parent.postMessage({ channel: CHANNEL$1, id, error: String(error) }, HOST_ORIGIN);
+          }
+          return;
+        }
+        if (command !== "ping" && command !== "run")
+          return;
+        managed = true;
+        try {
+          const result = command === "ping" ? { ready: !active2 && !activityBusy() && !navigationPending(), page: location.href, documentId } : await api.run(options, (options == null ? void 0 : options.useHostProvider) ? remoteProvider(id) : provider2);
+          window.parent.postMessage({ channel: CHANNEL$1, id, result }, HOST_ORIGIN);
+        } catch (error) {
+          window.parent.postMessage({ channel: CHANNEL$1, id, error: String(error) }, HOST_ORIGIN);
+        }
+      });
+      window.parent.postMessage({ channel: CHANNEL$1, command: "document-ready", page: location.href, documentId }, HOST_ORIGIN);
+      return;
     }
-    return rate;
-  }
-  function nextChapter() {
-    const topWindow = top;
-    const jumpButtons = topWindow.document.querySelectorAll('a[onclick^="SelectSCO"]');
-    const currentButton = topWindow.document.querySelector("li.courseware_current a");
-    if (currentButton == jumpButtons[jumpButtons.length - 1]) {
-      if (store.userSettings.loopRefresh) {
-        jumpButtons[1].click();
+    if (location.origin !== HOST_ORIGIN || !/^\/(Course\/TryCourse|student\/StudyCourse|app\/onlineCourse|app\/TryCourse)\.aspx$/i.test(location.pathname))
+      return;
+    const hostDocument = pageWindow.document, hostPage = location.href;
+    const currentHost = () => pageWindow.document === hostDocument && location.href === hostPage;
+    let stopped = false;
+    let running = false;
+    let navigating = false;
+    let provider;
+    let active;
+    let answerRequest;
+    let suppliedPage;
+    const suppliedAnswers = /* @__PURE__ */ new Map();
+    const resolveAnswer = (question, signal) => {
+      var _a2, _b2;
+      if (!validQuestion(question, ((_a2 = frame()) == null ? void 0 : _a2.src) || ""))
+        throw new Error("题目页面已切换，请重新获取当前题目");
+      const supplied = suppliedPage === question.courseUrl ? suppliedAnswers.get(questionKey(question)) : void 0;
+      const provenance = captureProvenance(document, location.href);
+      provenance.host_url = provenance.page_url;
+      provenance.page_url = question.courseUrl;
+      if (Array.isArray((_b2 = question.provenance) == null ? void 0 : _b2.evidence))
+        provenance.evidence = [...provenance.evidence, ...question.provenance.evidence].slice(0, 64);
+      return supplied !== void 0 ? Promise.resolve(supplied) : provider ? requestAnswer(provider, { ...question, provenance }, signal) : Promise.resolve(void 0);
+    };
+    const pending = /* @__PURE__ */ new Set();
+    const history = [];
+    const pendingPages = [];
+    const outstanding = /* @__PURE__ */ new Map();
+    const pendingTargets = /* @__PURE__ */ new Map();
+    const pendingLink = (page) => {
+      const target = pendingTargets.get(page);
+      return target ? Array.from(document.querySelectorAll('a[onclick^="SelectSCO"]')).find((link) => link.getAttribute("onclick") === target) : void 0;
+    };
+    const outstandingSnapshot = () => {
+      const targets = new Set(Array.from(document.querySelectorAll('a[onclick^="SelectSCO"]'), (link) => link.getAttribute("onclick")));
+      return Array.from(outstanding.values(), (page) => ({ ...page, canVisit: targets.has(pendingTargets.get(page.page) || "") }));
+    };
+    let frameVersion = 0;
+    let inspectedRecovery;
+    let lastResultVersion;
+    let currentDocumentId;
+    let observedFrame;
+    let observedFrameUrl;
+    const frame = () => {
+      const candidates = mobileHost ? Array.from(document.querySelectorAll("iframe")) : [document.querySelector("#contentFrame")];
+      const trusted = candidates.filter((candidate) => {
+        try {
+          const url = new URL((candidate == null ? void 0 : candidate.src) || "");
+          return url.origin === COURSE_ORIGIN && !url.username && !url.password;
+        } catch {
+          return false;
+        }
+      });
+      const target = trusted.length === 1 ? trusted[0] : null;
+      if (target !== observedFrame || (target == null ? void 0 : target.src) !== observedFrameUrl) {
+        const hadFrame = !!observedFrame;
+        observedFrame = target;
+        observedFrameUrl = target == null ? void 0 : target.src;
+        currentDocumentId = void 0;
+        if (hadFrame)
+          invalidateDocument(false);
       }
-    } else {
-      NextSCO();
+      return target;
+    };
+    function invalidateDocument(notify2 = true) {
+      frameVersion++;
+      continuation = void 0;
+      answerRequest = void 0;
+      inspectedRecovery = void 0;
+      suppliedAnswers.clear();
+      suppliedPage = void 0;
+      if (notify2)
+        publishPanel();
+    }
+    let continuation;
+    function canContinue() {
+      const current = frame();
+      const checkpoint = continuation;
+      return !!checkpoint && current === checkpoint.frame && (current == null ? void 0 : current.src) === checkpoint.page && (current == null ? void 0 : current.contentWindow) === checkpoint.source && Array.from(document.querySelectorAll('a[onclick^="SelectSCO"]')).some((link) => link.getAttribute("onclick") === checkpoint.target);
+    }
+    function rememberNextPage() {
+      var _a2;
+      const currentFrame = frame();
+      const links = Array.from(document.querySelectorAll('a[onclick^="SelectSCO"]'));
+      const current = document.querySelector("li.courseware_current a");
+      const index2 = current ? links.indexOf(current) : -1;
+      const target = index2 >= 0 ? (_a2 = links[index2 + 1]) == null ? void 0 : _a2.getAttribute("onclick") : void 0;
+      continuation = currentFrame && target ? {
+        page: currentFrame.src,
+        target,
+        frame: currentFrame,
+        source: currentFrame.contentWindow
+      } : void 0;
+    }
+    const panelListeners = /* @__PURE__ */ new Set();
+    let panelState = { status: "idle", processed: 0, submitted: 0, pending: 0 };
+    function publishPanel(status = panelState.status, error) {
+      var _a2, _b2, _c2, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n2, _o;
+      if (answerRequest && answerRequest.page !== ((_a2 = frame()) == null ? void 0 : _a2.src))
+        answerRequest = void 0;
+      if (suppliedPage !== ((_b2 = frame()) == null ? void 0 : _b2.src)) {
+        suppliedAnswers.clear();
+        suppliedPage = void 0;
+      }
+      const pages = history;
+      const last = pages[pages.length - 1];
+      const currentResult = lastResultVersion === frameVersion && (last == null ? void 0 : last.page) === ((_c2 = frame()) == null ? void 0 : _c2.src) ? last : void 0;
+      const saveStatus = (_e2 = (_d = currentResult == null ? void 0 : currentResult.submission) == null ? void 0 : _d.persistence) == null ? void 0 : _e2.status;
+      panelState = {
+        status,
+        processed: pages.length,
+        submitted: pages.filter((page) => {
+          var _a3;
+          return ["submitted", "already-submitted"].includes(((_a3 = page.submission) == null ? void 0 : _a3.status) || "");
+        }).length,
+        pending: pendingPages.length,
+        outstanding: outstandingSnapshot(),
+        canContinue: canContinue(),
+        answerRequest,
+        lastStatus: (_f = currentResult == null ? void 0 : currentResult.submission) == null ? void 0 : _f.status,
+        error,
+        recovery: inspectedRecovery || ((_g = currentResult == null ? void 0 : currentResult.submission) == null ? void 0 : _g.recovery),
+        evidence: currentResult ? {
+          filled: Number.isSafeInteger(currentResult.filled) && currentResult.filled >= 0 ? Math.min(currentResult.filled, 1e4) : 0,
+          native: ((_h = currentResult.submission) == null ? void 0 : _h.status) === "submitted" || ((_j = (_i = currentResult.submission) == null ? void 0 : _i.recovery) == null ? void 0 : _j.sameDocument) ? "accepted" : ((_k = currentResult.submission) == null ? void 0 : _k.status) === "already-submitted" ? "restored" : "unverified",
+          save: ["trial-no-save", "commit-failed", "save-rejected", "save-uncertain", "save-accepted-unverified", "commit-accepted-unverified"].includes(saveStatus || "") ? saveStatus : "unverified",
+          readback: ((_l = currentResult.submission) == null ? void 0 : _l.status) === "already-submitted" && !((_m = currentResult.submission.recovery) == null ? void 0 : _m.sameDocument) ? "native-restored" : "unverified"
+        } : void 0
+      };
+      for (const listener of panelListeners)
+        listener(copyPanelState(panelState));
+      (_o = (_n2 = frame()) == null ? void 0 : _n2.contentWindow) == null ? void 0 : _o.postMessage({ channel: CHANNEL$1, command: "panel-state", state: panelState }, COURSE_ORIGIN);
+    }
+    window.addEventListener("message", (event) => {
+      var _a2, _b2, _c2, _d, _e2, _f;
+      if (!currentHost() || event.origin !== COURSE_ORIGIN || event.source !== ((_a2 = frame()) == null ? void 0 : _a2.contentWindow) || ((_b2 = event.data) == null ? void 0 : _b2.channel) !== CHANNEL$1)
+        return;
+      const documentId = event.data.documentId;
+      if (typeof documentId === "string" && documentId.length > 0 && documentId.length <= 100) {
+        if (event.data.command === "document-ready" && event.data.page === ((_c2 = frame()) == null ? void 0 : _c2.src)) {
+          if (currentDocumentId && currentDocumentId !== documentId)
+            invalidateDocument();
+          currentDocumentId = documentId;
+          (_e2 = (_d = frame()) == null ? void 0 : _d.contentWindow) == null ? void 0 : _e2.postMessage({ channel: CHANNEL$1, command: "page-provenance", page: event.data.page, documentId, provenance: captureProvenance(document, location.href) }, COURSE_ORIGIN);
+          return;
+        }
+        if (event.data.command === "document-leaving" && currentDocumentId === documentId) {
+          currentDocumentId = void 0;
+          invalidateDocument();
+          return;
+        }
+      }
+      if (event.data.page !== ((_f = frame()) == null ? void 0 : _f.src))
+        return;
+      if (event.data.command === "submission-identity") {
+        const { id, documentId: documentId2, page } = event.data;
+        if (documentId2 !== currentDocumentId || typeof id !== "string" || id.length > 100)
+          return;
+        const target = frame(), version = frameVersion, source = event.source;
+        void (async () => {
+          let key2;
+          try {
+            key2 = await submissionIdentityKey(pageWindow);
+            if (key2 !== await submissionIdentityKey(pageWindow))
+              key2 = void 0;
+          } catch {
+          }
+          if (currentHost() && frame() === target && frameVersion === version && (target == null ? void 0 : target.src) === page && currentDocumentId === documentId2)
+            source.postMessage({ channel: CHANNEL$1, command: "submission-identity-result", id, documentId: documentId2, page, key: key2 }, COURSE_ORIGIN);
+        })();
+        return;
+      }
+      if (event.data.command === "panel-state") {
+        publishPanel();
+        return;
+      }
+      const api = pageWindow.WELearnExercise;
+      if (event.data.command === "panel-stop")
+        api.stop();
+      if (event.data.command === "panel-start")
+        api.controlCourse("start", event.data.options);
+      if (event.data.command === "panel-continue")
+        api.controlCourse("continue", event.data.options);
+      if (event.data.command === "panel-recheck-submission")
+        void api.recheckSubmission().catch((error) => publishPanel("error", String(error)));
+      if (event.data.command === "panel-authorize-retry")
+        void api.authorizeSubmissionRetry(event.data.attemptId).catch((error) => publishPanel("error", String(error)));
+      if (event.data.command === "panel-answers") {
+        void api.supplyAnswers(event.data.requestId, event.data.answers).catch((error) => publishPanel("error", String(error)));
+      }
+      if (event.data.command === "panel-visit-pending") {
+        void api.visitPending(event.data.pendingPage).catch((error) => publishPanel("error", String(error)));
+      }
+    });
+    let navigation2;
+    async function advanceCourse(loop, signal) {
+      var _a2, _b2, _c2;
+      if (signal == null ? void 0 : signal.aborted)
+        throw new Error("Course run cancelled");
+      const previous = (_a2 = frame()) == null ? void 0 : _a2.src;
+      if (!previous)
+        throw new Error("Course frame not available");
+      if (navigation2 && navigation2.from !== previous)
+        navigation2 = void 0;
+      const links = Array.from(document.querySelectorAll('a[onclick^="SelectSCO"]'));
+      let next2;
+      if (navigation2) {
+        next2 = links.find((link) => link.getAttribute("onclick") === navigation2.target);
+        if (!navigation2.target || !next2)
+          throw new Error("Failed course target is unavailable; reload the course before retrying");
+      } else {
+        const current = document.querySelector("li.courseware_current a");
+        const index2 = current ? links.indexOf(current) : -1;
+        const atEnd = index2 >= 0 && index2 === links.length - 1;
+        if (atEnd && (!loop || links.length < 2))
+          return "complete";
+        next2 = index2 >= 0 ? links[atEnd ? 0 : index2 + 1] : document.querySelector('a[href="javascript:NextSCO();"]');
+        if (!next2)
+          throw new Error("Next course page action unavailable");
+        navigation2 = { from: previous, target: ((_b2 = next2.getAttribute) == null ? void 0 : _b2.call(next2, "onclick")) || void 0 };
+      }
+      let responseError2;
+      const jq = pageWindow.jQuery;
+      const events = typeof jq === "function" ? jq(document) : void 0;
+      const eventName = "ajaxComplete.welearnHelperNavigation";
+      const observer = (_event, xhr, settings) => {
+        if (!/\/Ajax\/SCO\.aspx\s*$/i.test((settings == null ? void 0 : settings.url) || "") || !/action=scoAddr(?:&|$)/.test((settings == null ? void 0 : settings.data) || ""))
+          return;
+        if (String(xhr.responseText || "").trim() === "need userinfo" || xhr.status === 401 || xhr.status === 403)
+          responseError2 = "Course session expired; reload the course or sign in, then retry the same target";
+        else if (xhr.status >= 400)
+          responseError2 = `Course navigation request failed (HTTP ${xhr.status}); retry will keep the same target`;
+      };
+      const observing = typeof (events == null ? void 0 : events.on) === "function" && typeof (events == null ? void 0 : events.off) === "function";
+      if (observing)
+        events.on(eventName, observer);
+      try {
+        next2.click();
+        for (let n2 = 0; n2 < 100; n2++) {
+          if (signal == null ? void 0 : signal.aborted)
+            throw new Error("Course run cancelled");
+          if (responseError2)
+            throw new Error(responseError2);
+          if (((_c2 = frame()) == null ? void 0 : _c2.src) !== previous) {
+            navigation2 = void 0;
+            return "advanced";
+          }
+          await delay(100);
+        }
+        throw new Error("Course navigation did not advance; retry will keep the same target");
+      } catch (error) {
+        if (navigation2)
+          navigation2.error = String(error);
+        throw error;
+      } finally {
+        if (observing)
+          events.off(eventName, observer);
+      }
+    }
+    async function request2(command, options, timeout = 3e4, signal) {
+      if (signal == null ? void 0 : signal.aborted)
+        throw new Error("Course run cancelled");
+      const target = frame();
+      const source = target == null ? void 0 : target.contentWindow;
+      const page = target == null ? void 0 : target.src;
+      const documentVersion = frameVersion;
+      if (!source)
+        throw new Error("Course frame not available");
+      const id = crypto.randomUUID();
+      return new Promise((resolve, reject) => {
+        let finished = false;
+        let pageCheck;
+        const answerAbort = new AbortController();
+        const current = () => frame() === target && (target == null ? void 0 : target.contentWindow) === source && (target == null ? void 0 : target.src) === page && frameVersion === documentVersion;
+        const answered = /* @__PURE__ */ new Set();
+        const finish = () => {
+          finished = true;
+          clearTimeout(timer);
+          clearTimeout(pageCheck);
+          answerAbort.abort();
+          window.removeEventListener("message", listener);
+          pending.delete(cancel);
+          signal == null ? void 0 : signal.removeEventListener("abort", cancel);
+        };
+        const releaseReservation = () => {
+          if (command === "reserve-navigation")
+            source.postMessage({ channel: CHANNEL$1, command: "release-navigation", id }, COURSE_ORIGIN);
+        };
+        const cancel = () => {
+          finish();
+          releaseReservation();
+          reject(new Error("Course run cancelled"));
+        };
+        const checkPage = () => {
+          if (finished)
+            return false;
+          if (current())
+            return true;
+          finish();
+          releaseReservation();
+          reject(new Error("Course page changed; old request cancelled"));
+          return false;
+        };
+        const listener = (event) => {
+          var _a2, _b2;
+          if (event.origin !== COURSE_ORIGIN || event.source !== source || ((_a2 = event.data) == null ? void 0 : _a2.channel) !== CHANNEL$1)
+            return;
+          if (!checkPage())
+            return;
+          if (["answer", "collect-references"].includes(event.data.command) && event.data.runId === id && (provider || suppliedAnswers.size) && !answered.has(event.data.id)) {
+            answered.add(event.data.id);
+            const answerId = event.data.id;
+            const collect = async () => {
+              var _a3;
+              const references = event.data.references;
+              if (!Array.isArray(references) || !references.length || references.length > 100 || references.some((r2) => {
+                var _a4;
+                return !validQuestion(r2 == null ? void 0 : r2.question, ((_a4 = frame()) == null ? void 0 : _a4.src) || "") || !["ET", "MANIFEST", "DATA_SOLUTION"].includes(r2.kind) || typeof r2.answer !== "string" || !r2.answer.trim() || r2.answer.length > 2e4;
+              }))
+                throw new Error("Invalid course reference batch");
+              const host = captureProvenance(document, location.href);
+              await ((_a3 = provider == null ? void 0 : provider.collect) == null ? void 0 : _a3.call(provider, references.map((r2) => {
+                var _a4;
+                return { ...r2, question: { ...r2.question, provenance: {
+                  ...host,
+                  host_url: host.page_url,
+                  page_url: r2.question.courseUrl,
+                  evidence: [...host.evidence, ...Array.isArray((_a4 = r2.question.provenance) == null ? void 0 : _a4.evidence) ? r2.question.provenance.evidence : []].slice(0, 64)
+                } } };
+              }), answerAbort.signal));
+            };
+            void (event.data.command === "collect-references" ? collect() : requestAnswer(resolveAnswer, event.data.question, answerAbort.signal)).then((answer) => {
+              if (checkPage())
+                source.postMessage({ channel: CHANNEL$1, id: answerId, answer }, COURSE_ORIGIN);
+            }, (error) => {
+              if (checkPage())
+                source.postMessage({ channel: CHANNEL$1, id: answerId, error: String(error) }, COURSE_ORIGIN);
+            });
+            return;
+          }
+          if (event.data.id !== id)
+            return;
+          if (command === "ping" && !currentDocumentId && typeof ((_b2 = event.data.result) == null ? void 0 : _b2.documentId) === "string")
+            currentDocumentId = event.data.result.documentId;
+          finish();
+          event.data.error ? reject(new Error(event.data.error)) : resolve(event.data.result);
+        };
+        const timer = setTimeout(() => {
+          finish();
+          releaseReservation();
+          reject(new Error("Course frame response timed out"));
+        }, timeout);
+        pending.add(cancel);
+        signal == null ? void 0 : signal.addEventListener("abort", cancel, { once: true });
+        window.addEventListener("message", listener);
+        const watchPage = () => {
+          if (checkPage())
+            pageCheck = setTimeout(watchPage, 100);
+        };
+        pageCheck = setTimeout(watchPage, 100);
+        source.postMessage({ channel: CHANNEL$1, id, command, options }, COURSE_ORIGIN);
+      });
+    }
+    pageWindow.WELearnExercise = {
+      subscribeCourseState(listener) {
+        panelListeners.add(listener);
+        listener(copyPanelState(panelState));
+        return () => {
+          panelListeners.delete(listener);
+        };
+      },
+      controlCourse(command, options = {}) {
+        const api = pageWindow.WELearnExercise;
+        if (command === "stop") {
+          api.stop();
+          return;
+        }
+        if (!["start", "continue"].includes(command) || running || navigating)
+          return;
+        void api.start({
+          maxPages: options.maxPages ?? 10,
+          confirmCourseSubmission: true,
+          skipUnanswered: true,
+          skipMobileOnly: options.skipMobileOnly === true
+        }, command === "continue").catch((error) => publishPanel("error", String(error)));
+      },
+      get busy() {
+        return running || navigating;
+      },
+      get outstanding() {
+        return outstandingSnapshot();
+      },
+      get navigation() {
+        return navigation2 ? { ...navigation2 } : void 0;
+      },
+      setAnswerProvider(value) {
+        provider = value;
+      },
+      async recheckSubmission() {
+        if (running || navigating)
+          throw new Error("Course automation already running");
+        const result = await request2("inspect-recovery", void 0, 5e3);
+        if (!validRecovery(result))
+          throw new Error("Invalid submission recovery state");
+        inspectedRecovery = result;
+        if (result.state === "retry-authorized")
+          continuation = void 0;
+        publishPanel();
+        return { ...result };
+      },
+      async authorizeSubmissionRetry(attemptId) {
+        if (running || navigating)
+          throw new Error("Course automation already running");
+        if (typeof attemptId !== "string" || !/^[A-Za-z0-9_.-]{1,160}$/.test(attemptId))
+          throw new Error("Invalid submission attempt");
+        const result = await request2("authorize-retry", { recoveryAttemptId: attemptId }, 6e4);
+        if (!validRecovery(result))
+          throw new Error("Invalid submission recovery state");
+        inspectedRecovery = result;
+        if (result.state === "retry-authorized")
+          continuation = void 0;
+        publishPanel();
+        return { ...result };
+      },
+      async supplyAnswers(requestId, answers) {
+        var _a2, _b2;
+        if (running || navigating)
+          throw new Error("Course automation already running");
+        const currentPage2 = (_a2 = frame()) == null ? void 0 : _a2.src;
+        const request22 = answerRequest;
+        if (!request22 || request22.id !== requestId || request22.page !== currentPage2)
+          throw new Error("补答请求已失效，请重新获取当前题目");
+        if (!Array.isArray(answers) || answers.length !== request22.questions.length || answers.some((answer) => typeof answer !== "string" || !answer.trim() || answer.length > 2e4))
+          throw new Error("请填写每道题的答案，每题不超过20000字");
+        if (suppliedPage !== request22.page)
+          suppliedAnswers.clear();
+        suppliedPage = request22.page;
+        request22.questions.forEach((question, index2) => suppliedAnswers.set(questionKey(question), answers[index2].trim()));
+        answerRequest = void 0;
+        try {
+          return await pageWindow.WELearnExercise.start({ maxPages: 1, confirmCourseSubmission: true });
+        } catch (error) {
+          if (((_b2 = frame()) == null ? void 0 : _b2.src) === request22.page) {
+            answerRequest = { ...request22, answers: answers.slice() };
+            publishPanel("error", String(error));
+          }
+          throw error;
+        }
+      },
+      history,
+      stop() {
+        var _a2, _b2;
+        stopped = true;
+        active == null ? void 0 : active.abort();
+        (_b2 = (_a2 = frame()) == null ? void 0 : _a2.contentWindow) == null ? void 0 : _b2.postMessage({ channel: CHANNEL$1, command: "stop" }, COURSE_ORIGIN);
+        for (const cancel of pending)
+          cancel();
+        publishPanel("stopped");
+      },
+      /** Reopen through the official menu without invoking the solver. Page auto-fill still follows user settings. */
+      async visitPending(page) {
+        if (running || navigating)
+          throw new Error("Course automation already running");
+        if (!outstanding.has(page))
+          throw new Error("Unknown pending course page");
+        if (!pendingLink(page))
+          throw new Error("Pending course target is unavailable in the current directory");
+        const target = frame();
+        const source = target == null ? void 0 : target.contentWindow;
+        const previous = target == null ? void 0 : target.src;
+        if (!previous || !source)
+          throw new Error("Course frame not available");
+        if (coursePageKey(previous) === page)
+          return "current";
+        stopped = false;
+        navigating = true;
+        active = new AbortController();
+        publishPanel("navigating");
+        let lease;
+        try {
+          const reservation = await request2("reserve-navigation", void 0, 1e3, active.signal);
+          if (reservation.ready)
+            lease = reservation.lease;
+          if (!reservation.ready || reservation.page !== previous || frame() !== target || target.src !== previous)
+            throw new Error("Current page is busy or changed; pending navigation was not started");
+          const link = pendingLink(page);
+          if (!link)
+            throw new Error("Pending course target was removed");
+          navigation2 = { from: previous, target: link.getAttribute("onclick") || void 0 };
+          await advanceCourse(false, active.signal);
+          continuation = void 0;
+          return "advanced";
+        } catch (error) {
+          if (stopped)
+            return "stopped";
+          publishPanel("error", String(error));
+          throw error;
+        } finally {
+          if (lease)
+            source.postMessage({ channel: CHANNEL$1, command: "release-navigation", id: lease }, COURSE_ORIGIN);
+          active == null ? void 0 : active.abort();
+          active = void 0;
+          navigating = false;
+          if (panelState.status !== "error")
+            publishPanel(stopped ? "stopped" : outstanding.size ? "pending" : "finished");
+        }
+      },
+      /** Timer navigation obtains a short child-side lease before touching NextSCO. */
+      async navigateNext({ loop = false, signal } = {}) {
+        if (running || navigating)
+          return "busy";
+        if (signal == null ? void 0 : signal.aborted)
+          throw new Error("Course run cancelled");
+        navigating = true;
+        const target = frame();
+        const source = target == null ? void 0 : target.contentWindow;
+        const previous = target == null ? void 0 : target.src;
+        let lease;
+        try {
+          const reservation = await request2("reserve-navigation", void 0, 1e3, signal);
+          if (reservation.ready)
+            lease = reservation.lease;
+          if (signal == null ? void 0 : signal.aborted)
+            throw new Error("Course run cancelled");
+          if (!reservation.ready || reservation.page !== previous || frame() !== target || (target == null ? void 0 : target.src) !== previous)
+            return "busy";
+          return await advanceCourse(loop, signal);
+        } finally {
+          if (lease)
+            source == null ? void 0 : source.postMessage({ channel: CHANNEL$1, command: "release-navigation", id: lease }, COURSE_ORIGIN);
+          navigating = false;
+        }
+      },
+      async continue(options = {}) {
+        return pageWindow.WELearnExercise.start(options, true);
+      },
+      async start(options = {}, resume = false) {
+        var _a2, _b2, _c2, _d, _e2, _f, _g, _h, _i;
+        if (running || navigating)
+          throw new Error("Course automation already running");
+        const limit = options.maxPages ?? 10;
+        if (!Number.isInteger(limit) || limit < 1 || limit > 200)
+          throw new Error("maxPages must be between 1 and 200");
+        if (resume && !canContinue())
+          throw new Error("No valid continuation for the current page; start from the current page instead");
+        const checkpoint = resume ? continuation : void 0;
+        if (!resume)
+          continuation = void 0;
+        stopped = false;
+        running = true;
+        history.length = 0;
+        pendingPages.length = 0;
+        answerRequest = void 0;
+        inspectedRecovery = void 0;
+        publishPanel("running");
+        active = new AbortController();
+        try {
+          if (checkpoint) {
+            let lease;
+            try {
+              const reservation = await request2("reserve-navigation", void 0, 1e3, active.signal);
+              if (reservation.ready)
+                lease = reservation.lease;
+              if (!reservation.ready || reservation.page !== checkpoint.page || !canContinue())
+                throw new Error("Current page is busy or changed; continuation navigation was not started");
+              navigation2 = { from: checkpoint.page, target: checkpoint.target };
+              await advanceCourse(false, active.signal);
+              continuation = void 0;
+            } finally {
+              if (lease)
+                (_a2 = checkpoint.source) == null ? void 0 : _a2.postMessage({ channel: CHANNEL$1, command: "release-navigation", id: lease }, COURSE_ORIGIN);
+            }
+          }
+          for (let page = 0; page < limit && !stopped; page++) {
+            let initialized2 = false;
+            for (const deadline = Date.now() + FRAME_READY_TIMEOUT_MS; Date.now() < deadline && !stopped; ) {
+              try {
+                const response = await request2("ping", void 0, 1e3);
+                if (response.ready && response.page === ((_b2 = frame()) == null ? void 0 : _b2.src)) {
+                  initialized2 = true;
+                  break;
+                }
+                await delay(100);
+              } catch {
+              }
+            }
+            if (stopped)
+              break;
+            if (!initialized2)
+              throw new Error("Course automation is not ready");
+            const result = await request2("run", { ...options, expectedPage: (_c2 = frame()) == null ? void 0 : _c2.src, useHostProvider: !!provider || suppliedAnswers.size > 0 }, 18e4);
+            const status = result.submission.status;
+            const skipReason = options.skipRecording === true && status === "needs-recording" ? "recording" : options.skipMobileOnly === true && result.kind === "APP_ONLY" && status === "app-required" ? "mobile-only" : options.skipUnanswered === true && ["needs-answer", "unsupported-questions"].includes(status) && !result.submission.recovery && !result.submission.persistence && !result.recording && !result.upload && ["ET", "MANIFEST", "DATA_SOLUTION"].includes(result.kind) ? "unanswered" : void 0;
+            if (skipReason) {
+              result.skipped = true;
+              result.skipReason = skipReason;
+            }
+            answerRequest = void 0;
+            if (result.submission.status === "needs-answer" && result.page === ((_d = frame()) == null ? void 0 : _d.src)) {
+              const candidate = { id: crypto.randomUUID(), page: result.page, questions: result.missingQuestions };
+              if (validAnswerRequest(candidate))
+                answerRequest = candidate;
+            }
+            history.push(result);
+            lastResultVersion = frameVersion;
+            const resolved = ["submitted", "already-submitted", "no-questions"].includes(result.submission.status);
+            if (!resolved)
+              pendingPages.push(result);
+            const pageKey = coursePageKey(result.page);
+            if (pageKey) {
+              if (["submitted", "already-submitted"].includes(result.submission.status)) {
+                outstanding.delete(pageKey);
+                pendingTargets.delete(pageKey);
+              } else if (!resolved) {
+                const current = result.page === ((_e2 = frame()) == null ? void 0 : _e2.src) && (navigation2 == null ? void 0 : navigation2.from) !== result.page ? document.querySelector("li.courseware_current a") : null;
+                const title = (_f = current == null ? void 0 : current.textContent) == null ? void 0 : _f.trim();
+                const target = current == null ? void 0 : current.getAttribute("onclick");
+                if (target)
+                  pendingTargets.set(pageKey, target);
+                outstanding.set(pageKey, { page: pageKey, label: title || `练习第 ${history.length} 页`, status: result.submission.status });
+              }
+            }
+            publishPanel("running");
+            if (!resolved && !skipReason)
+              break;
+            if (stopped)
+              break;
+            rememberNextPage();
+            if (page + 1 === limit)
+              break;
+            const advanced = await advanceCourse(false, active.signal);
+            continuation = void 0;
+            if (advanced === "complete")
+              break;
+            let ready = false;
+            for (const deadline = Date.now() + FRAME_READY_TIMEOUT_MS; Date.now() < deadline && !stopped; ) {
+              try {
+                const response = await request2("ping", void 0, 1e3);
+                if (response.ready && response.page === ((_g = frame()) == null ? void 0 : _g.src)) {
+                  ready = true;
+                  break;
+                }
+                await delay(100);
+              } catch {
+              }
+            }
+            if (!ready && !stopped)
+              throw new Error("Automation did not load in the next course page");
+          }
+          return { stopped, pages: history.slice(), pending: pendingPages.slice(), outstanding: outstandingSnapshot() };
+        } catch (error) {
+          if (stopped)
+            return { stopped: true, pages: history.slice(), pending: pendingPages.slice(), outstanding: outstandingSnapshot() };
+          publishPanel("error", String(error));
+          throw error;
+        } finally {
+          active == null ? void 0 : active.abort();
+          active = void 0;
+          running = false;
+          if (panelState.status !== "error")
+            publishPanel(stopped ? "stopped" : pendingPages.length ? "pending" : "finished");
+          (_i = (_h = frame()) == null ? void 0 : _h.contentWindow) == null ? void 0 : _i.postMessage({ channel: CHANNEL$1, command: "release" }, COURSE_ORIGIN);
+        }
+      }
+    };
+    window.addEventListener("pagehide", () => pageWindow.WELearnExercise.stop());
+    publishPanel();
+  }
+  const isAnswerPermission = (id) => id === "backendAnswers";
+  const key = (id) => "welearn.permission." + id;
+  async function bounded(work) {
+    let timer;
+    try {
+      return await Promise.race([work, new Promise((_2, reject) => {
+        timer = setTimeout(() => reject(new Error("Settings unavailable")), 3e3);
+      })]);
+    } finally {
+      clearTimeout(timer);
     }
   }
-  async function notify() {
-    let status = await getValue("hasInformed", false);
-    if (!status) {
-      await setValue("hasInformed", true);
+  async function answerPermission(id, legacyAI = false) {
+    try {
+      const saved = await bounded(getValue(key(id), { enabled: null }));
+      if ((saved == null ? void 0 : saved.enabled) === null)
+        return legacyAI === true;
+      return (saved == null ? void 0 : saved.enabled) === true;
+    } catch {
+      return false;
     }
   }
-  function recur() {
-    setTimeout(() => {
-      nextChapter();
-      recur();
-    }, store.userSettings.refreshIntervalMax * generateRandomInterval() * 60 * 1e3);
+  async function saveAnswerPermission(id, enabled) {
+    await bounded(setValue(key(id), { enabled }));
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const saved = await bounded(getValue(key(id), { enabled: null }));
+      if ((saved == null ? void 0 : saved.enabled) === enabled)
+        return;
+      await new Promise((resolve) => setTimeout(resolve, 60 * (attempt + 1)));
+    }
+    throw new Error("Setting was not saved");
   }
-  async function autoRefresh() {
-    if (store.userSettings.autoRefresh) {
-      recur();
-      notify();
+  let initialized$1 = false;
+  function initializeExercise() {
+    var _a2;
+    if (initialized$1)
+      return;
+    initialized$1 = true;
+    installCourseRunner();
+    if (location.hostname === "welearn.sflep.com") {
+      const provider = async (question, signal) => {
+        if (!await answerPermission("backendAnswers", store.userSettings.backendAnswers) || (signal == null ? void 0 : signal.aborted))
+          return;
+        try {
+          return await backendAnswerProvider(question, signal);
+        } catch (error) {
+          if (signal == null ? void 0 : signal.aborted)
+            throw error;
+          logger.debug("AI 补答未完成", error);
+          return void 0;
+        }
+      };
+      provider.collect = async (references, signal) => {
+        var _a3;
+        if (signal == null ? void 0 : signal.aborted)
+          throw signal.reason || new Error("Aborted");
+        void ((_a3 = backendAnswerProvider.collect) == null ? void 0 : _a3.call(backendAnswerProvider, references, signal).catch(() => void 0));
+      };
+      (_a2 = pageWindow.WELearnExercise) == null ? void 0 : _a2.setAnswerProvider(provider);
+    }
+    if (location.hostname === "welearn.sflep.com" && store.userSettings.autoCourseRun && pageWindow.WELearnExercise) {
+      void pageWindow.WELearnExercise.start({
+        maxPages: store.userSettings.courseRunMaxPages,
+        confirmCourseSubmission: true,
+        skipUnanswered: true,
+        skipMobileOnly: store.userSettings.courseRunSkipMobile === true
+      }).then((result) => {
+        logger.debug(result);
+        logger.info({ content: `连续练习已处理 ${result.pages.length} 页，仍有 ${result.pending.length} 页待完成。` });
+      }).catch((error) => {
+        logger.debug("连续练习已停止", error);
+      });
+    }
+    if (location.href.includes("centercourseware.sflep.com")) {
+      let watcher2 = function() {
+        clearTimeout(retry);
+        if (!catalogReady || disposed)
+          return;
+        const currentUrl = location.href;
+        if (currentUrl === bufferUrl)
+          return;
+        cancelPageWork();
+        const runner = pageWindow.WELearnExercise;
+        if (store.userSettings.autoCourseRun || (runner == null ? void 0 : runner.managed)) {
+          bufferUrl = currentUrl;
+          store.clearLogs();
+          return;
+        }
+        if ((runner == null ? void 0 : runner.busy) || activityBusy() || navigationPending()) {
+          retry = setTimeout(watcher2, 200);
+          return;
+        }
+        bufferUrl = currentUrl;
+        store.clearLogs();
+        pageWork = new AbortController();
+        const signal = pageWork.signal;
+        void determineCourseType(currentUrl, signal).catch((error) => {
+          if (signal.aborted || location.href !== currentUrl)
+            return;
+          logger.info({ content: `练习处理失败：${String(error)}` });
+        });
+      };
+      let bufferUrl = "";
+      let pageWork;
+      let retry;
+      let catalogReady = false;
+      let disposed = false;
+      const cancelPageWork = () => pageWork == null ? void 0 : pageWork.abort();
+      const onHashChange = () => {
+        cancelPageWork();
+        watcher2();
+      };
+      window.addEventListener("hashchange", onHashChange);
+      window.addEventListener("pagehide", () => {
+        disposed = true;
+        cancelPageWork();
+        clearTimeout(retry);
+        window.removeEventListener("hashchange", onHashChange);
+      });
+      void (async () => {
+        try {
+          await initialCourseCatalog();
+        } catch {
+        }
+        catalogReady = true;
+        watcher2();
+      })();
     }
   }
-  if (location.href.includes(".sflep.com/student/StudyCourse.aspx?") || location.href.includes(".sflep.com/Course/TryCourse.aspx?")) {
-    autoRefresh();
+  function intervalMs(settings, random = Math.random) {
+    const { refreshIntervalMin: min, refreshIntervalMax: max } = settings;
+    if (!Number.isFinite(max) || max <= 0 || max > 1440 || settings.randomRefresh && (!Number.isFinite(min) || min <= 0 || min > max))
+      throw new Error("切换间隔必须大于0且不超过1440分钟，随机下限不能大于上限");
+    return (settings.randomRefresh ? min + random() * (max - min) : max) * 6e4;
+  }
+  class RefreshScheduler {
+    constructor(navigate, onChange = () => {
+    }) {
+      __publicField(this, "timer");
+      __publicField(this, "controller");
+      __publicField(this, "generation", 0);
+      __publicField(this, "settings");
+      __publicField(this, "state", { status: "stopped", pages: 0 });
+      this.navigate = navigate;
+      this.onChange = onChange;
+    }
+    get snapshot() {
+      return { ...this.state };
+    }
+    update(state) {
+      this.state = state;
+      this.onChange(this.snapshot);
+    }
+    stop() {
+      var _a2;
+      this.generation++;
+      clearTimeout(this.timer);
+      this.timer = void 0;
+      (_a2 = this.controller) == null ? void 0 : _a2.abort();
+      this.controller = void 0;
+      this.update({ status: "stopped", pages: this.state.pages });
+    }
+    configure(settings) {
+      this.stop();
+      this.settings = { ...settings };
+      if (!settings.autoRefresh)
+        return;
+      this.schedule(this.generation);
+    }
+    schedule(generation, busy = false) {
+      try {
+        const ms = busy ? 1e3 : intervalMs(this.settings);
+        this.update({ status: busy ? "busy" : "waiting", pages: this.state.pages, nextAt: Date.now() + ms });
+        this.timer = setTimeout(() => {
+          void this.tick(generation);
+        }, ms);
+      } catch (error) {
+        this.fail(error);
+      }
+    }
+    fail(error) {
+      this.update({ status: "error", pages: this.state.pages, error: String(error) });
+    }
+    async tick(generation) {
+      this.timer = void 0;
+      if (generation !== this.generation)
+        return;
+      const controller = this.controller = new AbortController();
+      this.update({ status: "busy", pages: this.state.pages });
+      try {
+        const result = await this.navigate(this.settings.loopRefresh, controller.signal);
+        if (generation !== this.generation || controller.signal.aborted)
+          return;
+        if (result === "complete") {
+          this.update({ status: "complete", pages: this.state.pages });
+          return;
+        }
+        if (result === "advanced")
+          this.state.pages++;
+        this.schedule(generation, result === "busy");
+      } catch (error) {
+        if (generation === this.generation && !controller.signal.aborted)
+          this.fail(error);
+      } finally {
+        if (this.controller === controller)
+          this.controller = void 0;
+      }
+    }
+  }
+  const timeStatus = proxy({
+    available: false,
+    state: { status: "stopped", pages: 0 }
+  });
+  function receiveTimeState(value) {
+    const state = value;
+    if (!state || !["stopped", "waiting", "busy", "complete", "error"].includes(state.status) || !Number.isSafeInteger(state.pages) || state.pages < 0 || state.nextAt !== void 0 && (!Number.isFinite(state.nextAt) || state.nextAt < 0) || state.error !== void 0 && typeof state.error !== "string")
+      return false;
+    timeStatus.state = { status: state.status, pages: state.pages, nextAt: state.nextAt, error: state.error };
+    timeStatus.available = true;
+    return true;
+  }
+  const CHANNEL = "WELearnHelper.time.v1";
+  const HOST = "https://welearn.sflep.com";
+  const COURSE = "https://centercourseware.sflep.com";
+  const keys = ["autoRefresh", "loopRefresh", "randomRefresh", "refreshIntervalMin", "refreshIntervalMax"];
+  function readSettings() {
+    return Object.fromEntries(keys.map((key2) => [key2, store.userSettings[key2]]));
+  }
+  function validSettings(value) {
+    return value && keys.every((key2) => typeof value[key2] === (key2.includes("Interval") ? "number" : "boolean"));
+  }
+  let initialized = false;
+  function controlTime(command) {
+    var _a2;
+    if (location.origin === HOST)
+      (_a2 = pageWindow.WELearnTime) == null ? void 0 : _a2[command]();
+    else if (location.origin === COURSE && window.parent !== window)
+      window.parent.postMessage({ channel: CHANNEL, command }, HOST);
+  }
+  function initializeTime() {
+    if (initialized)
+      return;
+    initialized = true;
+    const hostPage = location.origin === HOST && /^\/(Course\/TryCourse|student\/StudyCourse)\.aspx$/i.test(location.pathname);
+    if (hostPage) {
+      const sendState = (state) => {
+        var _a2, _b2;
+        receiveTimeState(state);
+        (_b2 = (_a2 = document.querySelector("#contentFrame")) == null ? void 0 : _a2.contentWindow) == null ? void 0 : _b2.postMessage({
+          channel: CHANNEL,
+          command: "state",
+          state
+        }, COURSE);
+      };
+      const scheduler = new RefreshScheduler(async (loop, signal) => {
+        const runner = pageWindow.WELearnExercise;
+        if (!(runner == null ? void 0 : runner.navigateNext))
+          throw new Error("课程翻页组件未就绪");
+        return runner.navigateNext({ loop, signal });
+      }, sendState);
+      let previous = "";
+      const sendSettings = () => {
+        var _a2, _b2;
+        return (_b2 = (_a2 = document.querySelector("#contentFrame")) == null ? void 0 : _a2.contentWindow) == null ? void 0 : _b2.postMessage({
+          channel: CHANNEL,
+          command: "settings",
+          settings: readSettings()
+        }, COURSE);
+      };
+      const apply = () => {
+        const settings = readSettings();
+        const signature = JSON.stringify(settings);
+        if (signature === previous)
+          return;
+        previous = signature;
+        scheduler.configure(settings);
+        sendSettings();
+      };
+      const unsubscribe = subscribe(store.userSettings, apply);
+      window.addEventListener("message", (event) => {
+        var _a2, _b2;
+        const source = (_a2 = document.querySelector("#contentFrame")) == null ? void 0 : _a2.contentWindow;
+        if (event.origin !== COURSE || event.source !== source || ((_b2 = event.data) == null ? void 0 : _b2.channel) !== CHANNEL)
+          return;
+        if (event.data.command === "ready") {
+          sendSettings();
+          sendState(scheduler.snapshot);
+          return;
+        }
+        if (event.data.command === "start" || event.data.command === "stop") {
+          controlTime(event.data.command);
+          return;
+        }
+        if (event.data.command === "settings" && validSettings(event.data.settings)) {
+          store.setUserSettings(Object.fromEntries(keys.map((key2) => [key2, event.data.settings[key2]])));
+          apply();
+        }
+      });
+      pageWindow.WELearnTime = {
+        get status() {
+          return scheduler.snapshot;
+        },
+        stop() {
+          store.userSettings.autoRefresh = false;
+          scheduler.stop();
+        },
+        start() {
+          store.userSettings.autoRefresh = true;
+          previous = "";
+          apply();
+        }
+      };
+      window.addEventListener("pagehide", () => {
+        unsubscribe();
+        scheduler.stop();
+      });
+      apply();
+    } else if (location.origin === COURSE && window.parent !== window) {
+      let previous = JSON.stringify(readSettings());
+      const unsubscribe = subscribe(store.userSettings, () => {
+        const settings = readSettings();
+        const signature = JSON.stringify(settings);
+        if (signature === previous)
+          return;
+        previous = signature;
+        window.parent.postMessage({ channel: CHANNEL, command: "settings", settings }, HOST);
+      });
+      window.addEventListener("message", (event) => {
+        var _a2;
+        if (event.origin !== HOST || event.source !== window.parent || ((_a2 = event.data) == null ? void 0 : _a2.channel) !== CHANNEL)
+          return;
+        if (event.data.command === "state") {
+          receiveTimeState(event.data.state);
+          return;
+        }
+        if (event.data.command !== "settings" || !validSettings(event.data.settings))
+          return;
+        const settings = Object.fromEntries(keys.map((key2) => [key2, event.data.settings[key2]]));
+        previous = JSON.stringify(settings);
+        store.setUserSettings(settings);
+      });
+      window.parent.postMessage({ channel: CHANNEL, command: "ready" }, HOST);
+      window.addEventListener("pagehide", unsubscribe);
+    }
   }
   WELearnAPI.checkVersion();
   const index$3 = "";
@@ -2937,32 +6795,53 @@ var __publicField = (obj, key, value) => {
       title: "练习",
       settings: [
         {
+          id: "backendAnswers",
+          name: "AI 补答",
+          default: false,
+          valueType: "boolean",
+          description: "题库没有答案时，由 DeepSeek 根据题目和相关材料提供参考答案。请先在「题库访问」填写助手访问令牌。"
+        },
+        {
+          id: "autoCourseRun",
+          name: "连续练习",
+          default: false,
+          valueType: "boolean",
+          description: "开启后自动答题并翻页。答不出的题会跳过，没答完的页面留在待办里。"
+        },
+        {
+          id: "courseRunSkipMobile",
+          name: "跳过手机专用页",
+          default: false,
+          valueType: "boolean",
+          description: "遇到需要在手机上完成的页面，记为待完成，继续下一页。"
+        },
+        {
+          id: "courseRunMaxPages",
+          name: "连续处理页数",
+          default: 10,
+          valueType: "number",
+          description: "每轮最多处理多少页，可填 1 到 200。"
+        },
+        {
           id: "showReference",
           name: "显示参考",
           default: true,
           valueType: "boolean",
-          description: "是否显示听力、口语参考(适用视听说)"
+          description: "显示视听说课程的听力和口语参考。"
         },
         {
           id: "autoSolve",
           name: "自动答题",
           default: false,
           valueType: "boolean",
-          description: "自动答题开关"
+          description: ""
         },
         {
           id: "solveInterval",
           name: "答题间隔",
           default: 1e3,
           valueType: "number",
-          description: "单位毫秒；自动答题间隔"
-        },
-        {
-          id: "defaultBlankAnswer",
-          name: "默认填空",
-          default: "Default answer.",
-          valueType: "string",
-          description: "填空题没有固定|正确答案时，填入的默认值"
+          description: "每道题之间等待的毫秒数。"
         }
       ]
     }
@@ -2974,7 +6853,7 @@ var __publicField = (obj, key, value) => {
         {
           id: "infiniteListening",
           name: "无限听力",
-          default: true,
+          default: false,
           valueType: "boolean",
           description: "允许无限次播放听力音频"
         }
@@ -2991,7 +6870,7 @@ var __publicField = (obj, key, value) => {
           // type: "switch",
           default: false,
           valueType: "boolean",
-          description: "是否定时切换下一页，仅用于刷时长"
+          description: "定时切换下一页；答题时等待，不代表平台已记录学习时长"
         },
         {
           id: "loopRefresh",
@@ -2999,7 +6878,7 @@ var __publicField = (obj, key, value) => {
           // type: "switch",
           default: false,
           valueType: "boolean",
-          description: "一遍刷完，是否跳转到开头；自动跳过封锁章节"
+          description: "到达最后一页后，是否通过课程原有入口返回第一页"
         },
         {
           id: "randomRefresh",
@@ -3014,7 +6893,7 @@ var __publicField = (obj, key, value) => {
           name: "切换下限",
           default: 5,
           valueType: "number",
-          description: "单位分钟；we learn允许一个页面最多挂30分钟，所以不要大于30"
+          description: "单位分钟；随机下限必须大于0且不超过上限"
         },
         {
           id: "refreshIntervalMax",
@@ -3106,12 +6985,20 @@ var __publicField = (obj, key, value) => {
       commonSettings
     );
     store.sectionSettings = sectionSettings;
-    store.setUserSettings(await getValue("userSettings", {}));
-    logger.debug("设置已读取", { ...store.userSettings });
-    if (Object.keys(store.userSettings).length === 0) {
-      store.setDefaultValues();
-      logger.debug("设置为空，已初始化", { ...store.userSettings });
+    const saved = { ...await getValue("userSettings", {}) };
+    delete saved.shareCourseReferences;
+    if (saved.courseRunMaxPages !== void 0) {
+      const pages = Number(saved.courseRunMaxPages);
+      if (Number.isInteger(pages) && pages >= 1 && pages <= 200)
+        saved.courseRunMaxPages = pages;
+      else
+        delete saved.courseRunMaxPages;
     }
+    store.setUserSettings(saved);
+    const backendAnswers = await answerPermission("backendAnswers", store.userSettings.backendAnswers);
+    store.setUserSettings({ backendAnswers });
+    logger.debug("设置已读取", { ...store.userSettings });
+    store.setDefaultValues();
   }
   function sheetForTag(tag) {
     if (tag.sheet) {
@@ -3782,8 +7669,8 @@ var __publicField = (obj, key, value) => {
   };
   var defaultStylisPlugins = [prefixer];
   var createCache = function createCache2(options) {
-    var key = options.key;
-    if (key === "css") {
+    var key2 = options.key;
+    if (key2 === "css") {
       var ssrStyles = document.querySelectorAll("style[data-emotion]:not([data-s])");
       Array.prototype.forEach.call(ssrStyles, function(node2) {
         var dataEmotionAttribute = node2.getAttribute("data-emotion");
@@ -3803,7 +7690,7 @@ var __publicField = (obj, key, value) => {
       Array.prototype.forEach.call(
         // this means we will ignore elements which don't have a space in them which
         // means that the style elements we're looking at are only Emotion 11 server-rendered style elements
-        document.querySelectorAll('style[data-emotion^="' + key + ' "]'),
+        document.querySelectorAll('style[data-emotion^="' + key2 + ' "]'),
         function(node2) {
           var attrib = node2.getAttribute("data-emotion").split(" ");
           for (var i2 = 1; i2 < attrib.length; i2++) {
@@ -3824,18 +7711,18 @@ var __publicField = (obj, key, value) => {
       var stylis = function stylis2(styles2) {
         return serialize(compile(styles2), serializer);
       };
-      _insert = function insert(selector, serialized, sheet, shouldCache) {
+      _insert = function insert(selector2, serialized, sheet, shouldCache) {
         currentSheet = sheet;
-        stylis(selector ? selector + "{" + serialized.styles + "}" : serialized.styles);
+        stylis(selector2 ? selector2 + "{" + serialized.styles + "}" : serialized.styles);
         if (shouldCache) {
           cache.inserted[serialized.name] = true;
         }
       };
     }
     var cache = {
-      key,
+      key: key2,
       sheet: new StyleSheet({
-        key,
+        key: key2,
         container,
         nonce: options.nonce,
         speedy: options.speedy,
@@ -3854,9 +7741,9 @@ var __publicField = (obj, key, value) => {
     _extends$1 = Object.assign ? Object.assign.bind() : function(target) {
       for (var i2 = 1; i2 < arguments.length; i2++) {
         var source = arguments[i2];
-        for (var key in source) {
-          if (Object.prototype.hasOwnProperty.call(source, key)) {
-            target[key] = source[key];
+        for (var key2 in source) {
+          if (Object.prototype.hasOwnProperty.call(source, key2)) {
+            target[key2] = source[key2];
           }
         }
       }
@@ -4121,8 +8008,8 @@ var __publicField = (obj, key, value) => {
   var processStyleName = /* @__PURE__ */ memoize$1(function(styleName) {
     return isCustomProperty(styleName) ? styleName : styleName.replace(hyphenateRegex, "-$&").toLowerCase();
   });
-  var processStyleValue = function processStyleValue2(key, value) {
-    switch (key) {
+  var processStyleValue = function processStyleValue2(key2, value) {
+    switch (key2) {
       case "animation":
       case "animationName": {
         if (typeof value === "string") {
@@ -4137,7 +8024,7 @@ var __publicField = (obj, key, value) => {
         }
       }
     }
-    if (unitlessKeys[key] !== 1 && !isCustomProperty(key) && typeof value === "number" && value !== 0) {
+    if (unitlessKeys[key2] !== 1 && !isCustomProperty(key2) && typeof value === "number" && value !== 0) {
       return value + "px";
     }
     return value;
@@ -4329,21 +8216,21 @@ var __publicField = (obj, key, value) => {
     var serialized = serializeStyles([styles2], void 0, React$1.useContext(ThemeContext));
     var sheetRef = React$1.useRef();
     useInsertionEffectWithLayoutFallback(function() {
-      var key = cache.key + "-global";
+      var key2 = cache.key + "-global";
       var sheet = new cache.sheet.constructor({
-        key,
+        key: key2,
         nonce: cache.sheet.nonce,
         container: cache.sheet.container,
         speedy: cache.sheet.isSpeedy
       });
       var rehydrating = false;
-      var node2 = document.querySelector('style[data-emotion="' + key + " " + serialized.name + '"]');
+      var node2 = document.querySelector('style[data-emotion="' + key2 + " " + serialized.name + '"]');
       if (cache.sheet.tags.length) {
         sheet.before = cache.sheet.tags[0];
       }
       if (node2 !== null) {
         rehydrating = true;
-        node2.setAttribute("data-emotion", key);
+        node2.setAttribute("data-emotion", key2);
         sheet.hydrate([node2]);
       }
       sheetRef.current = [sheet, rehydrating];
@@ -4620,13 +8507,13 @@ var __publicField = (obj, key, value) => {
     }
     var newObj = {};
     var hasPropertyDescriptor = Object.defineProperty && Object.getOwnPropertyDescriptor;
-    for (var key in obj) {
-      if (key !== "default" && Object.prototype.hasOwnProperty.call(obj, key)) {
-        var desc = hasPropertyDescriptor ? Object.getOwnPropertyDescriptor(obj, key) : null;
+    for (var key2 in obj) {
+      if (key2 !== "default" && Object.prototype.hasOwnProperty.call(obj, key2)) {
+        var desc = hasPropertyDescriptor ? Object.getOwnPropertyDescriptor(obj, key2) : null;
         if (desc && (desc.get || desc.set)) {
-          Object.defineProperty(newObj, key, desc);
+          Object.defineProperty(newObj, key2, desc);
         } else {
-          newObj[key] = obj[key];
+          newObj[key2] = obj[key2];
         }
       }
     }
@@ -4637,36 +8524,36 @@ var __publicField = (obj, key, value) => {
     return newObj;
   }
   function ownKeys$1(object, enumerableOnly) {
-    var keys = Object.keys(object);
+    var keys2 = Object.keys(object);
     if (Object.getOwnPropertySymbols) {
       var symbols = Object.getOwnPropertySymbols(object);
       enumerableOnly && (symbols = symbols.filter(function(sym) {
         return Object.getOwnPropertyDescriptor(object, sym).enumerable;
-      })), keys.push.apply(keys, symbols);
+      })), keys2.push.apply(keys2, symbols);
     }
-    return keys;
+    return keys2;
   }
   function _objectSpread$1(target) {
     for (var i2 = 1; i2 < arguments.length; i2++) {
       var source = null != arguments[i2] ? arguments[i2] : {};
-      i2 % 2 ? ownKeys$1(Object(source), true).forEach(function(key) {
-        _defineProperty$2(target, key, source[key]);
-      }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys$1(Object(source)).forEach(function(key) {
-        Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key));
+      i2 % 2 ? ownKeys$1(Object(source), true).forEach(function(key2) {
+        _defineProperty$2(target, key2, source[key2]);
+      }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys$1(Object(source)).forEach(function(key2) {
+        Object.defineProperty(target, key2, Object.getOwnPropertyDescriptor(source, key2));
       });
     }
     return target;
   }
-  function _defineProperty$2(obj, key, value) {
-    if (key in obj) {
-      Object.defineProperty(obj, key, { value, enumerable: true, configurable: true, writable: true });
+  function _defineProperty$2(obj, key2, value) {
+    if (key2 in obj) {
+      Object.defineProperty(obj, key2, { value, enumerable: true, configurable: true, writable: true });
     } else {
-      obj[key] = value;
+      obj[key2] = value;
     }
     return obj;
   }
   var matchesSelectorFunc = "";
-  function matchesSelector(el, selector) {
+  function matchesSelector(el, selector2) {
     if (!matchesSelectorFunc) {
       matchesSelectorFunc = (0, _shims$2.findInArray)(["matches", "webkitMatchesSelector", "mozMatchesSelector", "msMatchesSelector", "oMatchesSelector"], function(method) {
         return (0, _shims$2.isFunction)(el[method]);
@@ -4674,12 +8561,12 @@ var __publicField = (obj, key, value) => {
     }
     if (!(0, _shims$2.isFunction)(el[matchesSelectorFunc]))
       return false;
-    return el[matchesSelectorFunc](selector);
+    return el[matchesSelectorFunc](selector2);
   }
-  function matchesSelectorAndParentsTo(el, selector, baseNode) {
+  function matchesSelectorAndParentsTo(el, selector2, baseNode) {
     var node2 = el;
     do {
-      if (matchesSelector(node2, selector))
+      if (matchesSelector(node2, selector2))
         return true;
       if (node2 === baseNode)
         return false;
@@ -5010,13 +8897,13 @@ var __publicField = (obj, key, value) => {
     }
     var newObj = {};
     var hasPropertyDescriptor = Object.defineProperty && Object.getOwnPropertyDescriptor;
-    for (var key in obj) {
-      if (key !== "default" && Object.prototype.hasOwnProperty.call(obj, key)) {
-        var desc = hasPropertyDescriptor ? Object.getOwnPropertyDescriptor(obj, key) : null;
+    for (var key2 in obj) {
+      if (key2 !== "default" && Object.prototype.hasOwnProperty.call(obj, key2)) {
+        var desc = hasPropertyDescriptor ? Object.getOwnPropertyDescriptor(obj, key2) : null;
         if (desc && (desc.get || desc.set)) {
-          Object.defineProperty(newObj, key, desc);
+          Object.defineProperty(newObj, key2, desc);
         } else {
-          newObj[key] = obj[key];
+          newObj[key2] = obj[key2];
         }
       }
     }
@@ -5059,7 +8946,7 @@ var __publicField = (obj, key, value) => {
       return;
     var _arr = [];
     var _n2 = true;
-    var _d2 = false;
+    var _d = false;
     var _s, _e2;
     try {
       for (_i = _i.call(arr); !(_n2 = (_s = _i.next()).done); _n2 = true) {
@@ -5068,14 +8955,14 @@ var __publicField = (obj, key, value) => {
           break;
       }
     } catch (err) {
-      _d2 = true;
+      _d = true;
       _e2 = err;
     } finally {
       try {
         if (!_n2 && _i["return"] != null)
           _i["return"]();
       } finally {
-        if (_d2)
+        if (_d)
           throw _e2;
       }
     }
@@ -5172,11 +9059,11 @@ var __publicField = (obj, key, value) => {
     };
     return _getPrototypeOf(o2);
   }
-  function _defineProperty$1(obj, key, value) {
-    if (key in obj) {
-      Object.defineProperty(obj, key, { value, enumerable: true, configurable: true, writable: true });
+  function _defineProperty$1(obj, key2, value) {
+    if (key2 in obj) {
+      Object.defineProperty(obj, key2, { value, enumerable: true, configurable: true, writable: true });
     } else {
-      obj[key] = value;
+      obj[key2] = value;
     }
     return obj;
   }
@@ -5585,13 +9472,13 @@ var __publicField = (obj, key, value) => {
       }
       var newObj = {};
       var hasPropertyDescriptor = Object.defineProperty && Object.getOwnPropertyDescriptor;
-      for (var key in obj) {
-        if (key !== "default" && Object.prototype.hasOwnProperty.call(obj, key)) {
-          var desc = hasPropertyDescriptor ? Object.getOwnPropertyDescriptor(obj, key) : null;
+      for (var key2 in obj) {
+        if (key2 !== "default" && Object.prototype.hasOwnProperty.call(obj, key2)) {
+          var desc = hasPropertyDescriptor ? Object.getOwnPropertyDescriptor(obj, key2) : null;
           if (desc && (desc.get || desc.set)) {
-            Object.defineProperty(newObj, key, desc);
+            Object.defineProperty(newObj, key2, desc);
           } else {
-            newObj[key] = obj[key];
+            newObj[key2] = obj[key2];
           }
         }
       }
@@ -5605,9 +9492,9 @@ var __publicField = (obj, key, value) => {
       _extends2 = Object.assign || function(target) {
         for (var i2 = 1; i2 < arguments.length; i2++) {
           var source = arguments[i2];
-          for (var key in source) {
-            if (Object.prototype.hasOwnProperty.call(source, key)) {
-              target[key] = source[key];
+          for (var key2 in source) {
+            if (Object.prototype.hasOwnProperty.call(source, key2)) {
+              target[key2] = source[key2];
             }
           }
         }
@@ -5619,16 +9506,16 @@ var __publicField = (obj, key, value) => {
       if (source == null)
         return {};
       var target = _objectWithoutPropertiesLoose2(source, excluded);
-      var key, i2;
+      var key2, i2;
       if (Object.getOwnPropertySymbols) {
         var sourceSymbolKeys = Object.getOwnPropertySymbols(source);
         for (i2 = 0; i2 < sourceSymbolKeys.length; i2++) {
-          key = sourceSymbolKeys[i2];
-          if (excluded.indexOf(key) >= 0)
+          key2 = sourceSymbolKeys[i2];
+          if (excluded.indexOf(key2) >= 0)
             continue;
-          if (!Object.prototype.propertyIsEnumerable.call(source, key))
+          if (!Object.prototype.propertyIsEnumerable.call(source, key2))
             continue;
-          target[key] = source[key];
+          target[key2] = source[key2];
         }
       }
       return target;
@@ -5638,32 +9525,32 @@ var __publicField = (obj, key, value) => {
         return {};
       var target = {};
       var sourceKeys = Object.keys(source);
-      var key, i2;
+      var key2, i2;
       for (i2 = 0; i2 < sourceKeys.length; i2++) {
-        key = sourceKeys[i2];
-        if (excluded.indexOf(key) >= 0)
+        key2 = sourceKeys[i2];
+        if (excluded.indexOf(key2) >= 0)
           continue;
-        target[key] = source[key];
+        target[key2] = source[key2];
       }
       return target;
     }
     function ownKeys2(object, enumerableOnly) {
-      var keys = Object.keys(object);
+      var keys2 = Object.keys(object);
       if (Object.getOwnPropertySymbols) {
         var symbols = Object.getOwnPropertySymbols(object);
         enumerableOnly && (symbols = symbols.filter(function(sym) {
           return Object.getOwnPropertyDescriptor(object, sym).enumerable;
-        })), keys.push.apply(keys, symbols);
+        })), keys2.push.apply(keys2, symbols);
       }
-      return keys;
+      return keys2;
     }
     function _objectSpread2(target) {
       for (var i2 = 1; i2 < arguments.length; i2++) {
         var source = null != arguments[i2] ? arguments[i2] : {};
-        i2 % 2 ? ownKeys2(Object(source), true).forEach(function(key) {
-          _defineProperty2(target, key, source[key]);
-        }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys2(Object(source)).forEach(function(key) {
-          Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key));
+        i2 % 2 ? ownKeys2(Object(source), true).forEach(function(key2) {
+          _defineProperty2(target, key2, source[key2]);
+        }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys2(Object(source)).forEach(function(key2) {
+          Object.defineProperty(target, key2, Object.getOwnPropertyDescriptor(source, key2));
         });
       }
       return target;
@@ -5701,7 +9588,7 @@ var __publicField = (obj, key, value) => {
         return;
       var _arr = [];
       var _n2 = true;
-      var _d2 = false;
+      var _d = false;
       var _s, _e2;
       try {
         for (_i = _i.call(arr); !(_n2 = (_s = _i.next()).done); _n2 = true) {
@@ -5710,14 +9597,14 @@ var __publicField = (obj, key, value) => {
             break;
         }
       } catch (err) {
-        _d2 = true;
+        _d = true;
         _e2 = err;
       } finally {
         try {
           if (!_n2 && _i["return"] != null)
             _i["return"]();
         } finally {
-          if (_d2)
+          if (_d)
             throw _e2;
         }
       }
@@ -5814,11 +9701,11 @@ var __publicField = (obj, key, value) => {
       };
       return _getPrototypeOf2(o2);
     }
-    function _defineProperty2(obj, key, value) {
-      if (key in obj) {
-        Object.defineProperty(obj, key, { value, enumerable: true, configurable: true, writable: true });
+    function _defineProperty2(obj, key2, value) {
+      if (key2 in obj) {
+        Object.defineProperty(obj, key2, { value, enumerable: true, configurable: true, writable: true });
       } else {
-        obj[key] = value;
+        obj[key2] = value;
       }
       return obj;
     }
@@ -6126,8 +10013,8 @@ var __publicField = (obj, key, value) => {
     /* Z+1 */
   );
   var testOmitPropsOnStringTag = isPropValid;
-  var testOmitPropsOnComponent = function testOmitPropsOnComponent2(key) {
-    return key !== "theme";
+  var testOmitPropsOnComponent = function testOmitPropsOnComponent2(key2) {
+    return key2 !== "theme";
   };
   var getDefaultShouldForwardProp = function getDefaultShouldForwardProp2(tag) {
     return typeof tag === "string" && // 96 is one less than the char code
@@ -6191,8 +10078,8 @@ var __publicField = (obj, key, value) => {
         var mergedProps = props;
         if (props.theme == null) {
           mergedProps = {};
-          for (var key in props) {
-            mergedProps[key] = props[key];
+          for (var key2 in props) {
+            mergedProps[key2] = props[key2];
           }
           mergedProps.theme = React$1.useContext(ThemeContext);
         }
@@ -6391,31 +10278,31 @@ var __publicField = (obj, key, value) => {
   });
   var _excluded = ["size", "strokeWidth", "strokeLinecap", "strokeLinejoin", "theme", "fill", "className", "spin"];
   function ownKeys(object, enumerableOnly) {
-    var keys = Object.keys(object);
+    var keys2 = Object.keys(object);
     if (Object.getOwnPropertySymbols) {
       var symbols = Object.getOwnPropertySymbols(object);
       enumerableOnly && (symbols = symbols.filter(function(sym) {
         return Object.getOwnPropertyDescriptor(object, sym).enumerable;
-      })), keys.push.apply(keys, symbols);
+      })), keys2.push.apply(keys2, symbols);
     }
-    return keys;
+    return keys2;
   }
   function _objectSpread(target) {
     for (var i2 = 1; i2 < arguments.length; i2++) {
       var source = null != arguments[i2] ? arguments[i2] : {};
-      i2 % 2 ? ownKeys(Object(source), true).forEach(function(key) {
-        _defineProperty(target, key, source[key]);
-      }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function(key) {
-        Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key));
+      i2 % 2 ? ownKeys(Object(source), true).forEach(function(key2) {
+        _defineProperty(target, key2, source[key2]);
+      }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function(key2) {
+        Object.defineProperty(target, key2, Object.getOwnPropertyDescriptor(source, key2));
       });
     }
     return target;
   }
-  function _defineProperty(obj, key, value) {
-    if (key in obj) {
-      Object.defineProperty(obj, key, { value, enumerable: true, configurable: true, writable: true });
+  function _defineProperty(obj, key2, value) {
+    if (key2 in obj) {
+      Object.defineProperty(obj, key2, { value, enumerable: true, configurable: true, writable: true });
     } else {
-      obj[key] = value;
+      obj[key2] = value;
     }
     return obj;
   }
@@ -6423,16 +10310,16 @@ var __publicField = (obj, key, value) => {
     if (source == null)
       return {};
     var target = _objectWithoutPropertiesLoose(source, excluded);
-    var key, i2;
+    var key2, i2;
     if (Object.getOwnPropertySymbols) {
       var sourceSymbolKeys = Object.getOwnPropertySymbols(source);
       for (i2 = 0; i2 < sourceSymbolKeys.length; i2++) {
-        key = sourceSymbolKeys[i2];
-        if (excluded.indexOf(key) >= 0)
+        key2 = sourceSymbolKeys[i2];
+        if (excluded.indexOf(key2) >= 0)
           continue;
-        if (!Object.prototype.propertyIsEnumerable.call(source, key))
+        if (!Object.prototype.propertyIsEnumerable.call(source, key2))
           continue;
-        target[key] = source[key];
+        target[key2] = source[key2];
       }
     }
     return target;
@@ -6442,12 +10329,12 @@ var __publicField = (obj, key, value) => {
       return {};
     var target = {};
     var sourceKeys = Object.keys(source);
-    var key, i2;
+    var key2, i2;
     for (i2 = 0; i2 < sourceKeys.length; i2++) {
-      key = sourceKeys[i2];
-      if (excluded.indexOf(key) >= 0)
+      key2 = sourceKeys[i2];
+      if (excluded.indexOf(key2) >= 0)
         continue;
-      target[key] = source[key];
+      target[key2] = source[key2];
     }
     return target;
   }
@@ -6830,15 +10717,15 @@ var __publicField = (obj, key, value) => {
       je(n2, t2);
     });
   }
-  var ge = (_d = class {
+  var ge = (_c = class {
     constructor(t2) {
+      __publicField(this, _a);
       __publicField(this, _b);
-      __publicField(this, _c);
       if (!t2 && !(t2 = this.get))
         throw Error("Unknown getter");
       De$1(this, t2);
     }
-  }, _b = g$3, _c = m$2, _d), De$1 = (e2, t2) => Ee$1(e2, g$3, t2);
+  }, _a = g$3, _b = m$2, _c), De$1 = (e2, t2) => Ee$1(e2, g$3, t2);
   function Gt$1(e2, t2) {
     if (e2[g$3]) {
       let r2 = e2[m$2];
@@ -7601,8 +11488,8 @@ var __publicField = (obj, key, value) => {
     t2.animation[n2] = e2[n2] !== ke(e2, n2) ? et(e2[n2], t2.key) : void 0;
   }
   function Ie(t2, e2, ...n2) {
-    var _a2, _b2, _c2, _d2;
-    (_b2 = (_a2 = t2.animation)[e2]) == null ? void 0 : _b2.call(_a2, ...n2), (_d2 = (_c2 = t2.defaultProps)[e2]) == null ? void 0 : _d2.call(_c2, ...n2);
+    var _a2, _b2, _c2, _d;
+    (_b2 = (_a2 = t2.animation)[e2]) == null ? void 0 : _b2.call(_a2, ...n2), (_d = (_c2 = t2.defaultProps)[e2]) == null ? void 0 : _d.call(_c2, ...n2);
   }
   var Fn = ["onStart", "onChange", "onRest"], kn = 1, le = class {
     constructor(e2, n2) {
@@ -8043,7 +11930,7 @@ var __publicField = (obj, key, value) => {
   }
   var c$2 = { animationIterationCount: true, borderImageOutset: true, borderImageSlice: true, borderImageWidth: true, boxFlex: true, boxFlexGroup: true, boxOrdinalGroup: true, columnCount: true, columns: true, flex: true, flexGrow: true, flexPositive: true, flexShrink: true, flexNegative: true, flexOrder: true, gridRow: true, gridRowEnd: true, gridRowSpan: true, gridRowStart: true, gridColumn: true, gridColumnEnd: true, gridColumnSpan: true, gridColumnStart: true, fontWeight: true, lineClamp: true, lineHeight: true, opacity: true, order: true, orphans: true, tabSize: true, widows: true, zIndex: true, zoom: true, fillOpacity: true, floodOpacity: true, stopOpacity: true, strokeDasharray: true, strokeDashoffset: true, strokeMiterlimit: true, strokeOpacity: true, strokeWidth: true }, F$1 = (t2, e2) => t2 + e2.charAt(0).toUpperCase() + e2.substring(1), L$2 = ["Webkit", "Ms", "Moz", "O"];
   c$2 = Object.keys(c$2).reduce((t2, e2) => (L$2.forEach((r2) => t2[F$1(r2, e2)] = t2[e2]), t2), c$2);
-  var _ = /^(matrix|translate|scale|rotate|skew)/, $$1 = /^(translate)/, G = /^(rotate|skew)/, y$2 = (t2, e2) => l$3.num(t2) && t2 !== 0 ? t2 + e2 : t2, h$2 = (t2, e2) => l$3.arr(t2) ? t2.every((r2) => h$2(r2, e2)) : l$3.num(t2) ? t2 === e2 : parseFloat(t2) === e2, g$2 = class g extends u$2 {
+  var _ = /^(matrix|translate|scale|rotate|skew)/, $ = /^(translate)/, G = /^(rotate|skew)/, y$2 = (t2, e2) => l$3.num(t2) && t2 !== 0 ? t2 + e2 : t2, h$2 = (t2, e2) => l$3.arr(t2) ? t2.every((r2) => h$2(r2, e2)) : l$3.num(t2) ? t2 === e2 : parseFloat(t2) === e2, g$2 = class g extends u$2 {
     constructor({ x: e2, y: r2, z: i2, ...s2 }) {
       let u2 = [], l2 = [];
       (e2 || r2 || i2) && (u2.push([e2 || 0, r2 || 0, i2 || 0]), l2.push((a2) => [`translate3d(${a2.map((n2) => y$2(n2, "px")).join(",")})`, h$2(a2, 0)])), xt(s2, (a2, n2) => {
@@ -8052,7 +11939,7 @@ var __publicField = (obj, key, value) => {
         else if (_.test(n2)) {
           if (delete s2[n2], l$3.und(a2))
             return;
-          let d2 = $$1.test(n2) ? "px" : G.test(n2) ? "deg" : "";
+          let d2 = $.test(n2) ? "px" : G.test(n2) ? "deg" : "";
           u2.push(ht$1(a2)), l2.push(n2 === "rotate3d" ? ([m2, o2, p2, O2]) => [`rotate3d(${m2},${o2},${p2},${y$2(O2, d2)})`, h$2(O2, 0)] : (m2) => [`${n2}(${m2.map((o2) => y$2(o2, d2)).join(",")})`, h$2(m2, n2.startsWith("scale") ? 1 : 0)]);
         }
       }), u2.length && (s2.transform = new x$2(u2, l2)), super(s2);
@@ -8561,7 +12448,7 @@ var __publicField = (obj, key, value) => {
     if (typeof a2 === "function" && a2.toString() === b2.toString()) {
       return true;
     }
-    let length2, i2, keys;
+    let length2, i2, keys2;
     if (a2 && b2 && typeof a2 == "object") {
       if (Array.isArray(a2)) {
         length2 = a2.length;
@@ -8574,22 +12461,22 @@ var __publicField = (obj, key, value) => {
         }
         return true;
       }
-      keys = Object.keys(a2);
-      length2 = keys.length;
+      keys2 = Object.keys(a2);
+      length2 = keys2.length;
       if (length2 !== Object.keys(b2).length) {
         return false;
       }
       for (i2 = length2; i2-- !== 0; ) {
-        if (!Object.prototype.hasOwnProperty.call(b2, keys[i2])) {
+        if (!Object.prototype.hasOwnProperty.call(b2, keys2[i2])) {
           return false;
         }
       }
       for (i2 = length2; i2-- !== 0; ) {
-        const key = keys[i2];
-        if (key === "_owner" && a2.$$typeof) {
+        const key2 = keys2[i2];
+        if (key2 === "_owner" && a2.$$typeof) {
           continue;
         }
-        if (!deepEqual(a2[key], b2[key])) {
+        if (!deepEqual(a2[key2], b2[key2])) {
           return false;
         }
       }
@@ -9005,9 +12892,9 @@ var __publicField = (obj, key, value) => {
     _extends = Object.assign || function(target) {
       for (var i2 = 1; i2 < arguments.length; i2++) {
         var source = arguments[i2];
-        for (var key in source) {
-          if (Object.prototype.hasOwnProperty.call(source, key)) {
-            target[key] = source[key];
+        for (var key2 in source) {
+          if (Object.prototype.hasOwnProperty.call(source, key2)) {
+            target[key2] = source[key2];
           }
         }
       }
@@ -9181,7 +13068,7 @@ var __publicField = (obj, key, value) => {
   const useHover = function(context, _temp) {
     let {
       enabled = true,
-      delay = 0,
+      delay: delay2 = 0,
       handleClose = null,
       mouseOnly = false,
       restMs = 0,
@@ -9201,7 +13088,7 @@ var __publicField = (obj, key, value) => {
     const tree = useFloatingTree();
     const parentId = useFloatingParentNodeId();
     const handleCloseRef = useLatestRef(handleClose);
-    const delayRef = useLatestRef(delay);
+    const delayRef = useLatestRef(delay2);
     const pointerTypeRef = React__namespace.useRef();
     const timeoutRef = React__namespace.useRef();
     const handlerRef = React__namespace.useRef();
@@ -9780,24 +13667,24 @@ var __publicField = (obj, key, value) => {
           return acc;
         }
         Object.entries(props).forEach((_ref) => {
-          let [key, value] = _ref;
-          if (key.indexOf("on") === 0) {
-            if (!map.has(key)) {
-              map.set(key, []);
+          let [key2, value] = _ref;
+          if (key2.indexOf("on") === 0) {
+            if (!map.has(key2)) {
+              map.set(key2, []);
             }
             if (typeof value === "function") {
               var _map$get;
-              (_map$get = map.get(key)) == null ? void 0 : _map$get.push(value);
-              acc[key] = function() {
+              (_map$get = map.get(key2)) == null ? void 0 : _map$get.push(value);
+              acc[key2] = function() {
                 var _map$get2;
                 for (var _len = arguments.length, args = new Array(_len), _key = 0; _key < _len; _key++) {
                   args[_key] = arguments[_key];
                 }
-                (_map$get2 = map.get(key)) == null ? void 0 : _map$get2.forEach((fn) => fn(...args));
+                (_map$get2 = map.get(key2)) == null ? void 0 : _map$get2.forEach((fn) => fn(...args));
               };
             }
           } else {
-            acc[key] = value;
+            acc[key2] = value;
           }
         });
         return acc;
@@ -9826,7 +13713,7 @@ var __publicField = (obj, key, value) => {
       // a prop to many components. All `item` key values must therefore be
       // memoized.
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      propsList.map((key) => key == null ? void 0 : key.item)
+      propsList.map((key2) => key2 == null ? void 0 : key2.item)
     );
     return React__namespace.useMemo(() => ({
       getReferenceProps,
@@ -9841,7 +13728,7 @@ var __publicField = (obj, key, value) => {
     disabled = false,
     offsetPixel = 8,
     backgroundColor = "rgba(104, 101, 101, 0.89)",
-    delay = false,
+    delay: delay2 = false,
     openDelay = false,
     border = false
   }) {
@@ -9864,7 +13751,7 @@ var __publicField = (obj, key, value) => {
     const hover = useHover(context, {
       delay: {
         open: openDelay ? 500 : void 0,
-        close: delay ? 250 : void 0
+        close: delay2 ? 250 : void 0
       }
     });
     const { getReferenceProps, getFloatingProps } = useInteractions([hover]);
@@ -10027,16 +13914,16 @@ var __publicField = (obj, key, value) => {
   var isObject$1 = isObject_1, now$2 = now_1, toNumber$1 = toNumber_1;
   var FUNC_ERROR_TEXT$2 = "Expected a function";
   var nativeMax$1 = Math.max, nativeMin$1 = Math.min;
-  function debounce$1(func, wait, options) {
+  function debounce$1(func, wait2, options) {
     var lastArgs, lastThis, maxWait, result, timerId, lastCallTime, lastInvokeTime = 0, leading = false, maxing = false, trailing = true;
     if (typeof func != "function") {
       throw new TypeError(FUNC_ERROR_TEXT$2);
     }
-    wait = toNumber$1(wait) || 0;
+    wait2 = toNumber$1(wait2) || 0;
     if (isObject$1(options)) {
       leading = !!options.leading;
       maxing = "maxWait" in options;
-      maxWait = maxing ? nativeMax$1(toNumber$1(options.maxWait) || 0, wait) : maxWait;
+      maxWait = maxing ? nativeMax$1(toNumber$1(options.maxWait) || 0, wait2) : maxWait;
       trailing = "trailing" in options ? !!options.trailing : trailing;
     }
     function invokeFunc(time) {
@@ -10048,16 +13935,16 @@ var __publicField = (obj, key, value) => {
     }
     function leadingEdge(time) {
       lastInvokeTime = time;
-      timerId = setTimeout(timerExpired, wait);
+      timerId = setTimeout(timerExpired, wait2);
       return leading ? invokeFunc(time) : result;
     }
     function remainingWait(time) {
-      var timeSinceLastCall = time - lastCallTime, timeSinceLastInvoke = time - lastInvokeTime, timeWaiting = wait - timeSinceLastCall;
+      var timeSinceLastCall = time - lastCallTime, timeSinceLastInvoke = time - lastInvokeTime, timeWaiting = wait2 - timeSinceLastCall;
       return maxing ? nativeMin$1(timeWaiting, maxWait - timeSinceLastInvoke) : timeWaiting;
     }
     function shouldInvoke(time) {
       var timeSinceLastCall = time - lastCallTime, timeSinceLastInvoke = time - lastInvokeTime;
-      return lastCallTime === void 0 || timeSinceLastCall >= wait || timeSinceLastCall < 0 || maxing && timeSinceLastInvoke >= maxWait;
+      return lastCallTime === void 0 || timeSinceLastCall >= wait2 || timeSinceLastCall < 0 || maxing && timeSinceLastInvoke >= maxWait;
     }
     function timerExpired() {
       var time = now$2();
@@ -10095,12 +13982,12 @@ var __publicField = (obj, key, value) => {
         }
         if (maxing) {
           clearTimeout(timerId);
-          timerId = setTimeout(timerExpired, wait);
+          timerId = setTimeout(timerExpired, wait2);
           return invokeFunc(lastCallTime);
         }
       }
       if (timerId === void 0) {
-        timerId = setTimeout(timerExpired, wait);
+        timerId = setTimeout(timerExpired, wait2);
       }
       return result;
     }
@@ -10128,7 +14015,7 @@ var __publicField = (obj, key, value) => {
       }
     }
     var fnRef = useLatest(fn);
-    var wait = (_a2 = options === null || options === void 0 ? void 0 : options.wait) !== null && _a2 !== void 0 ? _a2 : 1e3;
+    var wait2 = (_a2 = options === null || options === void 0 ? void 0 : options.wait) !== null && _a2 !== void 0 ? _a2 : 1e3;
     var debounced = React$1.useMemo(function() {
       return debounce_1(function() {
         var args = [];
@@ -10136,7 +14023,7 @@ var __publicField = (obj, key, value) => {
           args[_i] = arguments[_i];
         }
         return fnRef.current.apply(fnRef, __spreadArray([], __read(args), false));
-      }, wait, options);
+      }, wait2, options);
     }, []);
     useUnmount$1(function() {
       debounced.cancel();
@@ -10316,6 +14203,34 @@ var __publicField = (obj, key, value) => {
     const { userSettings } = useStore();
     const value = userSettings[id];
     const [localValue, setLocalValue] = React$1.useState(value);
+    const [saving, setSaving] = React$1.useState(false);
+    const exerciseMode = id === "autoCourseRun" || id === "autoSolve";
+    const switchValue = async (next2) => {
+      if (exerciseMode) {
+        if (!readonly)
+          store.setUserSettings({ [id]: next2 });
+        return;
+      }
+      if (!isAnswerPermission(id)) {
+        setLocalValue(next2);
+        return;
+      }
+      if (saving || readonly)
+        return;
+      setSaving(true);
+      setStatusText("");
+      try {
+        await saveAnswerPermission(id, next2);
+        store.userSettings[id] = next2;
+        setLocalValue(next2);
+        setStatusText("保存成功");
+      } catch {
+        setStatusText("未保存，仍用原设置");
+      } finally {
+        setSaving(false);
+        setTimeout(() => setStatusText(""), 1500);
+      }
+    };
     const { run: onChangeDebounced } = useDebounceFn(
       (newValue) => {
         if (newValue === value)
@@ -10340,6 +14255,14 @@ var __publicField = (obj, key, value) => {
       setLocalValue(value);
     }, [value]);
     React$1.useEffect(() => {
+      if (exerciseMode || isAnswerPermission(id))
+        return;
+      if (id === "courseRunMaxPages") {
+        const pages = Number(localValue);
+        if (Number.isInteger(pages) && pages >= 1 && pages <= 200)
+          onChangeDebounced(pages);
+        return;
+      }
       onChangeDebounced(localValue);
     }, [localValue]);
     let element;
@@ -10367,6 +14290,7 @@ var __publicField = (obj, key, value) => {
           {
             type: "number",
             value: localValue,
+            ...id === "courseRunMaxPages" ? { min: 1, max: 200 } : {},
             onBlur: (e2) => setLocalValue(e2.target.value),
             onChange: (e2) => setLocalValue(e2.target.value),
             style: {
@@ -10382,9 +14306,9 @@ var __publicField = (obj, key, value) => {
           Switch,
           {
             height: 22,
-            checked: localValue,
-            onChange: setLocalValue,
-            disabled: readonly
+            checked: exerciseMode ? value : localValue,
+            onChange: switchValue,
+            disabled: readonly || saving
           }
         );
         break;
@@ -10603,6 +14527,35 @@ var __publicField = (obj, key, value) => {
       }
     );
   }
+  function BackendAccess() {
+    const [token2, setToken] = React$1.useState(""), [message, setMessage] = React$1.useState(""), [configured, setConfigured] = React$1.useState(false);
+    React$1.useEffect(() => {
+      void hasBackendCredential().then(setConfigured).catch(() => setMessage("无法读取访问配置"));
+    }, []);
+    const save = async (value) => {
+      try {
+        await saveBackendCredential(value);
+        setToken("");
+        setConfigured(!!value);
+        setMessage(value ? "已保存。" : "已清除访问令牌。");
+      } catch (e2) {
+        setMessage(e2 instanceof Error ? e2.message : "保存失败");
+      }
+    };
+    return /* @__PURE__ */ jsxs("div", { style: { padding: 16, lineHeight: 1.7 }, children: [
+      /* @__PURE__ */ jsx("p", { children: "查题无需令牌。要用 AI 补答，请填入维护者发放的助手访问令牌，再到「练习」中开启。" }),
+      /* @__PURE__ */ jsx("p", { children: "每天每个账号可发起 5 次 AI 补答，全站共 200 次。北京时间早上 8 点重置。查已有答案不占次数。" }),
+      /* @__PURE__ */ jsxs(Fragment, { children: [
+        configured && /* @__PURE__ */ jsx("p", { children: "已配置助手访问令牌。" }),
+        /* @__PURE__ */ jsx("input", { type: "password", autoComplete: "off", "aria-label": "助手访问令牌", placeholder: "助手访问令牌（请勿填写 WE Learn 密码）", value: token2, onChange: (e2) => setToken(e2.target.value), style: { width: "95%" } }),
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("button", { onClick: () => void save(token2.trim()), disabled: !token2.trim(), children: "保存令牌" }),
+          /* @__PURE__ */ jsx("button", { onClick: () => void save(""), children: "清除令牌" })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsx("p", { role: "status", children: message })
+    ] });
+  }
   const ConfigItem = newStyled.div(
     {
       position: "relative",
@@ -10637,10 +14590,10 @@ var __publicField = (obj, key, value) => {
     const { sectionSettings, visibility } = useStore();
     const theme2 = useTheme();
     const panel = React$1.useMemo(() => {
-      return sectionSettings.map((sectionSetting, index2) => ({
+      return [...sectionSettings.map((sectionSetting, index2) => ({
         label: sectionSetting.title,
         content: /* @__PURE__ */ jsx(ConfigSection, { settings: sectionSetting.settings })
-      }));
+      })), { label: "题库访问", content: /* @__PURE__ */ jsx(BackendAccess, {}) }];
     }, [sectionSettings]);
     const [isDragging, setIsDragging] = React$1.useState(false);
     const [spring, api] = J(
@@ -11019,14 +14972,14 @@ var __publicField = (obj, key, value) => {
   function ObjectWithoutPrototypeCache() {
     this.cache = /* @__PURE__ */ Object.create(null);
   }
-  ObjectWithoutPrototypeCache.prototype.has = function(key) {
-    return key in this.cache;
+  ObjectWithoutPrototypeCache.prototype.has = function(key2) {
+    return key2 in this.cache;
   };
-  ObjectWithoutPrototypeCache.prototype.get = function(key) {
-    return this.cache[key];
+  ObjectWithoutPrototypeCache.prototype.get = function(key2) {
+    return this.cache[key2];
   };
-  ObjectWithoutPrototypeCache.prototype.set = function(key, value) {
-    this.cache[key] = value;
+  ObjectWithoutPrototypeCache.prototype.set = function(key2, value) {
+    this.cache[key2] = value;
   };
   var cacheDefault = {
     create: function create() {
@@ -11326,20 +15279,20 @@ var __publicField = (obj, key, value) => {
         get: function() {
           var _this = this;
           var size = this.props.size;
-          var getSize = function(key) {
-            if (typeof _this.state[key] === "undefined" || _this.state[key] === "auto") {
+          var getSize = function(key2) {
+            if (typeof _this.state[key2] === "undefined" || _this.state[key2] === "auto") {
               return "auto";
             }
-            if (_this.propsSize && _this.propsSize[key] && endsWith(_this.propsSize[key].toString(), "%")) {
-              if (endsWith(_this.state[key].toString(), "%")) {
-                return _this.state[key].toString();
+            if (_this.propsSize && _this.propsSize[key2] && endsWith(_this.propsSize[key2].toString(), "%")) {
+              if (endsWith(_this.state[key2].toString(), "%")) {
+                return _this.state[key2].toString();
               }
               var parentSize = _this.getParentSize();
-              var value = Number(_this.state[key].toString().replace("px", ""));
-              var percent = value / parentSize[key] * 100;
+              var value = Number(_this.state[key2].toString().replace("px", ""));
+              var percent = value / parentSize[key2] * 100;
               return percent + "%";
             }
-            return getStringSize(_this.state[key]);
+            return getStringSize(_this.state[key2]);
           };
           var width = size && typeof size.width !== "undefined" && !this.state.isResizing ? getStringSize(size.width) : getSize("width");
           var height = size && typeof size.height !== "undefined" && !this.state.isResizing ? getStringSize(size.height) : getSize("height");
@@ -11708,11 +15661,11 @@ var __publicField = (obj, key, value) => {
       };
       Resizable2.prototype.render = function() {
         var _this = this;
-        var extendsProps = Object.keys(this.props).reduce(function(acc, key) {
-          if (definedProps.indexOf(key) !== -1) {
+        var extendsProps = Object.keys(this.props).reduce(function(acc, key2) {
+          if (definedProps.indexOf(key2) !== -1) {
             return acc;
           }
-          acc[key] = _this.props[key];
+          acc[key2] = _this.props[key2];
           return acc;
         }, {});
         var style = __assign$3(__assign$3(__assign$3({ position: "relative", userSelect: this.state.isResizing ? "none" : "auto" }, this.props.style), this.sizeStyle), { maxWidth: this.props.maxWidth, maxHeight: this.props.maxHeight, minWidth: this.props.minWidth, minHeight: this.props.minHeight, boxSizing: "border-box", flexShrink: 0 });
@@ -11877,11 +15830,11 @@ var __publicField = (obj, key, value) => {
       }
       Rnd2.prototype.componentDidMount = function() {
         this.updateOffsetFromParent();
-        var _a2 = this.offsetFromParent, left = _a2.left, top2 = _a2.top;
+        var _a2 = this.offsetFromParent, left = _a2.left, top = _a2.top;
         var _b2 = this.getDraggablePosition(), x2 = _b2.x, y2 = _b2.y;
         this.draggable.setState({
           x: x2 - left,
-          y: y2 - top2
+          y: y2 - top
         });
         this.forceUpdate();
       };
@@ -11974,16 +15927,16 @@ var __publicField = (obj, key, value) => {
         var parentLeft = parentRect.left;
         var parentTop = parentRect.top;
         var left = (boundaryLeft - parentLeft) / scale;
-        var top2 = boundaryTop - parentTop;
+        var top = boundaryTop - parentTop;
         if (!this.resizable)
           return;
         this.updateOffsetFromParent();
         var offset = this.offsetFromParent;
         this.setState({
           bounds: {
-            top: top2 - offset.top,
+            top: top - offset.top,
             right: left + (boundary.offsetWidth - this.resizable.size.width) - offset.left / scale,
-            bottom: top2 + (boundary.offsetHeight - this.resizable.size.height) - offset.top,
+            bottom: top + (boundary.offsetHeight - this.resizable.size.height) - offset.top,
             left: left - offset.left / scale
           }
         });
@@ -11991,25 +15944,25 @@ var __publicField = (obj, key, value) => {
       Rnd2.prototype.onDrag = function(e2, data) {
         if (!this.props.onDrag)
           return;
-        var _a2 = this.offsetFromParent, left = _a2.left, top2 = _a2.top;
+        var _a2 = this.offsetFromParent, left = _a2.left, top = _a2.top;
         if (!this.props.dragAxis || this.props.dragAxis === "both") {
-          return this.props.onDrag(e2, __assign$2(__assign$2({}, data), { x: data.x - left, y: data.y - top2 }));
+          return this.props.onDrag(e2, __assign$2(__assign$2({}, data), { x: data.x - left, y: data.y - top }));
         } else if (this.props.dragAxis === "x") {
-          return this.props.onDrag(e2, __assign$2(__assign$2({}, data), { x: data.x + left, y: this.originalPosition.y + top2, deltaY: 0 }));
+          return this.props.onDrag(e2, __assign$2(__assign$2({}, data), { x: data.x + left, y: this.originalPosition.y + top, deltaY: 0 }));
         } else if (this.props.dragAxis === "y") {
-          return this.props.onDrag(e2, __assign$2(__assign$2({}, data), { x: this.originalPosition.x + left, y: data.y + top2, deltaX: 0 }));
+          return this.props.onDrag(e2, __assign$2(__assign$2({}, data), { x: this.originalPosition.x + left, y: data.y + top, deltaX: 0 }));
         }
       };
       Rnd2.prototype.onDragStop = function(e2, data) {
         if (!this.props.onDragStop)
           return;
-        var _a2 = this.offsetFromParent, left = _a2.left, top2 = _a2.top;
+        var _a2 = this.offsetFromParent, left = _a2.left, top = _a2.top;
         if (!this.props.dragAxis || this.props.dragAxis === "both") {
-          return this.props.onDragStop(e2, __assign$2(__assign$2({}, data), { x: data.x + left, y: data.y + top2 }));
+          return this.props.onDragStop(e2, __assign$2(__assign$2({}, data), { x: data.x + left, y: data.y + top }));
         } else if (this.props.dragAxis === "x") {
-          return this.props.onDragStop(e2, __assign$2(__assign$2({}, data), { x: data.x + left, y: this.originalPosition.y + top2, deltaY: 0 }));
+          return this.props.onDragStop(e2, __assign$2(__assign$2({}, data), { x: data.x + left, y: this.originalPosition.y + top, deltaY: 0 }));
         } else if (this.props.dragAxis === "y") {
-          return this.props.onDragStop(e2, __assign$2(__assign$2({}, data), { x: this.originalPosition.x + left, y: data.y + top2, deltaX: 0 }));
+          return this.props.onDragStop(e2, __assign$2(__assign$2({}, data), { x: this.originalPosition.x + left, y: data.y + top, deltaX: 0 }));
         }
       };
       Rnd2.prototype.onResizeStart = function(e2, dir, elementRef) {
@@ -12102,16 +16055,16 @@ var __publicField = (obj, key, value) => {
       Rnd2.prototype.onResize = function(e2, direction, elementRef, delta) {
         var newPos = { x: this.originalPosition.x, y: this.originalPosition.y };
         var left = -delta.width;
-        var top2 = -delta.height;
+        var top = -delta.height;
         var directions = ["top", "left", "topLeft", "bottomLeft", "topRight"];
         if (directions.indexOf(direction) !== -1) {
           if (direction === "bottomLeft") {
             newPos.x += left;
           } else if (direction === "topRight") {
-            newPos.y += top2;
+            newPos.y += top;
           } else {
             newPos.x += left;
-            newPos.y += top2;
+            newPos.y += top;
           }
         }
         if (newPos.x !== this.draggable.state.x || newPos.y !== this.draggable.state.y) {
@@ -12182,12 +16135,12 @@ var __publicField = (obj, key, value) => {
         delete resizableProps.default;
         var cursorStyle = disableDragging || dragHandleClassName ? { cursor: "auto" } : { cursor: "move" };
         var innerStyle = __assign$2(__assign$2(__assign$2({}, resizableStyle), cursorStyle), style);
-        var _b2 = this.offsetFromParent, left = _b2.left, top2 = _b2.top;
+        var _b2 = this.offsetFromParent, left = _b2.left, top = _b2.top;
         var draggablePosition;
         if (position2) {
           draggablePosition = {
             x: position2.x - left,
-            y: position2.y - top2
+            y: position2.y - top
           };
         }
         var pos = this.state.resizing ? void 0 : draggablePosition;
@@ -12310,16 +16263,16 @@ var __publicField = (obj, key, value) => {
   const now$1 = now;
   var FUNC_ERROR_TEXT$1 = "Expected a function";
   var nativeMax = Math.max, nativeMin = Math.min;
-  function debounce(func, wait, options) {
+  function debounce(func, wait2, options) {
     var lastArgs, lastThis, maxWait, result, timerId, lastCallTime, lastInvokeTime = 0, leading = false, maxing = false, trailing = true;
     if (typeof func != "function") {
       throw new TypeError(FUNC_ERROR_TEXT$1);
     }
-    wait = toNumber(wait) || 0;
+    wait2 = toNumber(wait2) || 0;
     if (isObject(options)) {
       leading = !!options.leading;
       maxing = "maxWait" in options;
-      maxWait = maxing ? nativeMax(toNumber(options.maxWait) || 0, wait) : maxWait;
+      maxWait = maxing ? nativeMax(toNumber(options.maxWait) || 0, wait2) : maxWait;
       trailing = "trailing" in options ? !!options.trailing : trailing;
     }
     function invokeFunc(time) {
@@ -12331,16 +16284,16 @@ var __publicField = (obj, key, value) => {
     }
     function leadingEdge(time) {
       lastInvokeTime = time;
-      timerId = setTimeout(timerExpired, wait);
+      timerId = setTimeout(timerExpired, wait2);
       return leading ? invokeFunc(time) : result;
     }
     function remainingWait(time) {
-      var timeSinceLastCall = time - lastCallTime, timeSinceLastInvoke = time - lastInvokeTime, timeWaiting = wait - timeSinceLastCall;
+      var timeSinceLastCall = time - lastCallTime, timeSinceLastInvoke = time - lastInvokeTime, timeWaiting = wait2 - timeSinceLastCall;
       return maxing ? nativeMin(timeWaiting, maxWait - timeSinceLastInvoke) : timeWaiting;
     }
     function shouldInvoke(time) {
       var timeSinceLastCall = time - lastCallTime, timeSinceLastInvoke = time - lastInvokeTime;
-      return lastCallTime === void 0 || timeSinceLastCall >= wait || timeSinceLastCall < 0 || maxing && timeSinceLastInvoke >= maxWait;
+      return lastCallTime === void 0 || timeSinceLastCall >= wait2 || timeSinceLastCall < 0 || maxing && timeSinceLastInvoke >= maxWait;
     }
     function timerExpired() {
       var time = now$1();
@@ -12378,12 +16331,12 @@ var __publicField = (obj, key, value) => {
         }
         if (maxing) {
           clearTimeout(timerId);
-          timerId = setTimeout(timerExpired, wait);
+          timerId = setTimeout(timerExpired, wait2);
           return invokeFunc(lastCallTime);
         }
       }
       if (timerId === void 0) {
-        timerId = setTimeout(timerExpired, wait);
+        timerId = setTimeout(timerExpired, wait2);
       }
       return result;
     }
@@ -12392,7 +16345,7 @@ var __publicField = (obj, key, value) => {
     return debounced;
   }
   var FUNC_ERROR_TEXT = "Expected a function";
-  function throttle(func, wait, options) {
+  function throttle(func, wait2, options) {
     var leading = true, trailing = true;
     if (typeof func != "function") {
       throw new TypeError(FUNC_ERROR_TEXT);
@@ -12401,9 +16354,9 @@ var __publicField = (obj, key, value) => {
       leading = "leading" in options ? !!options.leading : leading;
       trailing = "trailing" in options ? !!options.trailing : trailing;
     }
-    return debounce(func, wait, {
+    return debounce(func, wait2, {
       "leading": leading,
-      "maxWait": wait,
+      "maxWait": wait2,
       "trailing": trailing
     });
   }
@@ -12464,21 +16417,21 @@ var __publicField = (obj, key, value) => {
     var options = Array.prototype.reduce.call(obj, function(acc, attribute) {
       var option = attribute.name.match(/data-simplebar-(.+)/);
       if (option) {
-        var key = option[1].replace(/\W+(.)/g, function(_2, chr) {
+        var key2 = option[1].replace(/\W+(.)/g, function(_2, chr) {
           return chr.toUpperCase();
         });
         switch (attribute.value) {
           case "true":
-            acc[key] = true;
+            acc[key2] = true;
             break;
           case "false":
-            acc[key] = false;
+            acc[key2] = false;
             break;
           case void 0:
-            acc[key] = true;
+            acc[key2] = true;
             break;
           default:
-            acc[key] = attribute.value;
+            acc[key2] = attribute.value;
         }
       }
       return acc;
@@ -12665,14 +16618,14 @@ var __publicField = (obj, key, value) => {
           }
         };
         this.drag = function(e2) {
-          var _a2, _b2, _c2, _d2, _e2, _f, _g, _h, _j, _k, _l;
+          var _a2, _b2, _c2, _d, _e2, _f, _g, _h, _j, _k, _l;
           if (!_this.draggedAxis || !_this.contentWrapperEl)
             return;
           var eventOffset;
           var track = _this.axis[_this.draggedAxis].track;
           var trackSize = (_b2 = (_a2 = track.rect) === null || _a2 === void 0 ? void 0 : _a2[_this.axis[_this.draggedAxis].sizeAttr]) !== null && _b2 !== void 0 ? _b2 : 0;
           var scrollbar = _this.axis[_this.draggedAxis].scrollbar;
-          var contentSize = (_d2 = (_c2 = _this.contentWrapperEl) === null || _c2 === void 0 ? void 0 : _c2[_this.axis[_this.draggedAxis].scrollSizeAttr]) !== null && _d2 !== void 0 ? _d2 : 0;
+          var contentSize = (_d = (_c2 = _this.contentWrapperEl) === null || _c2 === void 0 ? void 0 : _c2[_this.axis[_this.draggedAxis].scrollSizeAttr]) !== null && _d !== void 0 ? _d : 0;
           var hostSize = parseInt((_f = (_e2 = _this.elStyles) === null || _e2 === void 0 ? void 0 : _e2[_this.axis[_this.draggedAxis].sizeAttr]) !== null && _f !== void 0 ? _f : "0px", 10);
           e2.preventDefault();
           e2.stopPropagation();
@@ -13047,7 +17000,7 @@ var __publicField = (obj, key, value) => {
       };
       SimpleBarCore2.prototype.onTrackClick = function(e2, axis) {
         var _this = this;
-        var _a2, _b2, _c2, _d2;
+        var _a2, _b2, _c2, _d;
         if (axis === void 0) {
           axis = "y";
         }
@@ -13059,7 +17012,7 @@ var __publicField = (obj, key, value) => {
         this.axis[axis].scrollbar.rect = currentAxis.scrollbar.el.getBoundingClientRect();
         var scrollbar = this.axis[axis].scrollbar;
         var scrollbarOffset = (_b2 = (_a2 = scrollbar.rect) === null || _a2 === void 0 ? void 0 : _a2[this.axis[axis].offsetAttr]) !== null && _b2 !== void 0 ? _b2 : 0;
-        var hostSize = parseInt((_d2 = (_c2 = this.elStyles) === null || _c2 === void 0 ? void 0 : _c2[this.axis[axis].sizeAttr]) !== null && _d2 !== void 0 ? _d2 : "0px", 10);
+        var hostSize = parseInt((_d = (_c2 = this.elStyles) === null || _c2 === void 0 ? void 0 : _c2[this.axis[axis].sizeAttr]) !== null && _d !== void 0 ? _d : "0px", 10);
         var scrolled = this.contentWrapperEl[this.axis[axis].scrollOffsetAttr];
         var t2 = axis === "y" ? this.mouseY - scrollbarOffset : this.mouseX - scrollbarOffset;
         var dir = t2 < 0 ? -1 : 1;
@@ -13190,11 +17143,11 @@ var __publicField = (obj, key, value) => {
     var contentNodeRef = React__namespace.useRef();
     var options = {};
     var rest = {};
-    Object.keys(otherProps).forEach(function(key) {
-      if (Object.prototype.hasOwnProperty.call(SimpleBarCore.defaultOptions, key)) {
-        options[key] = otherProps[key];
+    Object.keys(otherProps).forEach(function(key2) {
+      if (Object.prototype.hasOwnProperty.call(SimpleBarCore.defaultOptions, key2)) {
+        options[key2] = otherProps[key2];
       } else {
-        rest[key] = otherProps[key];
+        rest[key2] = otherProps[key2];
       }
     });
     var classNames = __assign(__assign({}, SimpleBarCore.defaultOptions.classNames), options.classNames);
@@ -13374,9 +17327,22 @@ var __publicField = (obj, key, value) => {
     onMouseEnter,
     onMouseLeave
   }) {
-    const [isButtonDisabled, setIsButtonDisabled] = React$1.useState(
-      typeof disabled === "number" ? false : !!disabled
-    );
+    const [coolingDown, setCoolingDown] = React$1.useState(false);
+    const timer = React$1.useRef();
+    const isButtonDisabled = typeof disabled === "number" ? coolingDown : !!disabled;
+    React$1.useEffect(() => () => clearTimeout(timer.current), []);
+    const activate = () => {
+      if (isButtonDisabled || timer.current)
+        return;
+      if (typeof disabled === "number") {
+        setCoolingDown(true);
+        timer.current = setTimeout(() => {
+          timer.current = void 0;
+          setCoolingDown(false);
+        }, disabled);
+      }
+      onClick == null ? void 0 : onClick();
+    };
     return /* @__PURE__ */ jsx(
       ButtonContainer,
       {
@@ -13385,13 +17351,14 @@ var __publicField = (obj, key, value) => {
           ...style
         },
         disabled: isButtonDisabled,
-        onClick: () => {
-          onClick && onClick();
-          if (typeof disabled === "number") {
-            setIsButtonDisabled(true);
-            setTimeout(() => {
-              setIsButtonDisabled(false);
-            }, disabled);
+        role: "button",
+        "aria-disabled": isButtonDisabled,
+        tabIndex: isButtonDisabled ? -1 : 0,
+        onClick: activate,
+        onKeyDown: (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            activate();
           }
         },
         onMouseEnter,
@@ -13506,7 +17473,7 @@ var __publicField = (obj, key, value) => {
     const [versionInfo, setVersionInfo] = React$1.useState([]);
     React$1.useEffect(() => {
       getValue("VERSION_INFO", []).then((messages) => {
-        setVersionInfo(messages);
+        setVersionInfo(messages.filter((message) => !message.startsWith("题库服务；AI 输出为候选答案")));
         logger.debug("成功设置about页面的版本信息");
       });
     }, []);
@@ -13688,25 +17655,84 @@ var __publicField = (obj, key, value) => {
       }
     ) : /* @__PURE__ */ jsx(Fragment, {});
   }
+  async function submitQuestionFeedback(input) {
+    var _a2, _b2;
+    if (!/^[a-f0-9]{64}$/.test(input.question_key) || !input.note.trim() || input.note.length > 2e3)
+      throw Error("请提供有效题目标识和 1～2000 字的问题说明");
+    const response = await request.post("/v2/feedback/", { body: { request_id: input.request_id, question_key: input.question_key, kind: input.kind, note: input.note, displayed_answer: input.displayed_answer, answer_version: input.answer_version, displayed_source: input.displayed_source } });
+    const envelope = await response.json();
+    if (!envelope.status || !((_a2 = envelope.data) == null ? void 0 : _a2.id))
+      throw Error(((_b2 = envelope.error) == null ? void 0 : _b2.message) || "反馈尚未确认保存，请保留内容后重试");
+    return envelope.data;
+  }
+  function QuestionFeedback({ content }) {
+    const [open, setOpen] = React$1.useState(false), [note, setNote] = React$1.useState(""), [kind, setKind] = React$1.useState("wrong-answer"), [busy, setBusy] = React$1.useState(false), [message, setMessage] = React$1.useState("");
+    const pending = React$1.useRef(false), request2 = React$1.useRef();
+    if (!content.feedback)
+      return null;
+    return /* @__PURE__ */ jsxs("div", { style: { fontSize: 12, marginTop: 4 }, children: [
+      /* @__PURE__ */ jsx(Button, { onClick: () => setOpen(!open), children: "问题反馈" }),
+      open && /* @__PURE__ */ jsxs("div", { children: [
+        /* @__PURE__ */ jsxs("label", { children: [
+          "问题类型",
+          /* @__PURE__ */ jsxs("select", { "aria-label": "反馈问题类型", value: kind, disabled: busy, onChange: (e2) => setKind(e2.target.value), children: [
+            /* @__PURE__ */ jsx("option", { value: "wrong-answer", children: "答案有误" }),
+            /* @__PURE__ */ jsx("option", { value: "missing-material", children: "材料缺失" }),
+            /* @__PURE__ */ jsx("option", { value: "wrong-binding", children: "填写位置有误" }),
+            /* @__PURE__ */ jsx("option", { value: "save-failure", children: "保存失败" }),
+            /* @__PURE__ */ jsx("option", { value: "other", children: "其他" })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx("textarea", { "aria-label": "问题说明", placeholder: "请说明哪里有误。提交时会附上题目标识和当前答案，请勿填写账号密码。", maxLength: 2e3, value: note, disabled: busy, onChange: (e2) => setNote(e2.target.value), style: { width: "100%", boxSizing: "border-box" } }),
+        /* @__PURE__ */ jsx(Button, { disabled: busy || !note.trim(), onClick: async () => {
+          var _a2;
+          if (pending.current)
+            return;
+          pending.current = true;
+          setBusy(true);
+          setMessage("");
+          const fields = { question_key: content.feedback.key, answer_version: content.feedback.version, displayed_source: content.feedback.source, kind, note, displayed_answer: content.answerText };
+          const snapshot2 = JSON.stringify(fields);
+          if (((_a2 = request2.current) == null ? void 0 : _a2.snapshot) !== snapshot2)
+            request2.current = { snapshot: snapshot2, id: crypto.randomUUID() };
+          try {
+            await submitQuestionFeedback({ ...fields, request_id: request2.current.id });
+            setMessage("已收到反馈，谢谢。");
+          } catch (e2) {
+            setMessage(String(e2));
+          } finally {
+            pending.current = false;
+            setBusy(false);
+          }
+        }, children: busy ? "正在保存…" : "提交反馈" }),
+        /* @__PURE__ */ jsx("div", { role: "status", children: message })
+      ] })
+    ] });
+  }
   function SolveButton({ content: { solve, answerText } }) {
-    const [isHovering, setIsHovering] = React$1.useState(false);
-    const buttonText = "无法解答";
-    return /* @__PURE__ */ jsx(
-      Button,
-      {
-        disabled: true,
-        onClick: () => {
-          solve.solveThis(answerText);
-        },
-        onMouseEnter: () => {
-          setIsHovering(true);
-        },
-        onMouseLeave: () => {
-          setIsHovering(false);
-        },
-        children: buttonText
+    const [busy, setBusy] = React$1.useState(false);
+    const [filled, setFilled] = React$1.useState(solve.hasSolved);
+    const pending = React$1.useRef(false);
+    const buttonText = busy ? "填入中…" : !solve.couldSolve ? "无法填入" : filled ? "再次填入" : "填入该题";
+    return /* @__PURE__ */ jsxs(Button, { disabled: !solve.couldSolve || busy, onClick: async () => {
+      if (pending.current)
+        return;
+      pending.current = true;
+      setBusy(true);
+      try {
+        await solve.solveThis(answerText);
+        setFilled(true);
+      } catch (error) {
+        setFilled(false);
+        logger.info({ content: `填入失败：${String(error)}` });
+      } finally {
+        pending.current = false;
+        setBusy(false);
       }
-    );
+    }, children: [
+      filled && !busy ? "已填入 · " : "",
+      buttonText
+    ] });
   }
   function CopyButton({ answerText }) {
     const [buttonText, setButtonText] = React$1.useState("复制答案");
@@ -13750,7 +17776,7 @@ var __publicField = (obj, key, value) => {
           // ...(store.userSettings.enableTyping ? spring : {}),
         },
         children: [
-          /* @__PURE__ */ jsx(
+          record.content.order && /* @__PURE__ */ jsx(
             InlineTag,
             {
               style: {
@@ -13762,7 +17788,7 @@ var __publicField = (obj, key, value) => {
               children: record.content.order
             }
           ),
-          /* @__PURE__ */ jsx(
+          record.content.info.content !== "无答案" && /* @__PURE__ */ jsx(
             InlineTag,
             {
               style: {
@@ -13792,6 +17818,7 @@ var __publicField = (obj, key, value) => {
               children: record.content.answerText
             }
           ),
+          /* @__PURE__ */ jsx(QuestionFeedback, { content: record.content }),
           /* @__PURE__ */ jsxs(
             "div",
             {
@@ -13804,14 +17831,293 @@ var __publicField = (obj, key, value) => {
               },
               children: [
                 record.action && record.action.map(({ children, ...restProps }, index2) => /* @__PURE__ */ jsx(Button, { ...restProps, children }, index2)),
-                /* @__PURE__ */ jsx(SolveButton, { content: record.content }),
-                /* @__PURE__ */ jsx(CopyButton, { answerText: record.content.answerText })
+                record.content.info.content !== "无答案" && /* @__PURE__ */ jsxs(Fragment, { children: [
+                  /* @__PURE__ */ jsx(SolveButton, { content: record.content }),
+                  /* @__PURE__ */ jsx(CopyButton, { answerText: record.content.answerText })
+                ] })
               ]
             }
           )
         ]
       }
     );
+  }
+  function TimeStatus({ visible: visible2 }) {
+    const { available, state } = useSnapshot(timeStatus);
+    const [now2, setNow] = React$1.useState(Date.now);
+    React$1.useEffect(() => {
+      if (!visible2 || !available || state.status !== "waiting")
+        return;
+      let timer;
+      const refresh = () => {
+        clearInterval(timer);
+        if (!document.hidden) {
+          setNow(Date.now());
+          timer = setInterval(() => setNow(Date.now()), 1e3);
+        }
+      };
+      refresh();
+      document.addEventListener("visibilitychange", refresh);
+      return () => {
+        clearInterval(timer);
+        document.removeEventListener("visibilitychange", refresh);
+      };
+    }, [visible2, available, state.status, state.nextAt]);
+    if (!available)
+      return null;
+    const active = state.status === "waiting" || state.status === "busy";
+    const seconds = Math.max(0, Math.ceil(((state.nextAt ?? now2) - now2) / 1e3));
+    const label = {
+      stopped: "已停止",
+      waiting: `下次翻页 ${Math.floor(seconds / 60)}分${seconds % 60}秒`,
+      busy: state.nextAt ? "正在答题或页面繁忙，等待空闲" : "正在检查并切换页面",
+      complete: "已到课程末页",
+      error: "翻页已停止，请检查设置或页面"
+    }[state.status];
+    return /* @__PURE__ */ jsxs("section", { "aria-label": "定时翻页状态", style: { padding: "8px", borderTop: "1px solid #bbb", fontSize: 14, lineHeight: "22px" }, children: [
+      /* @__PURE__ */ jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [
+        /* @__PURE__ */ jsx("strong", { children: "定时翻页" }),
+        /* @__PURE__ */ jsx(Button, { onClick: () => controlTime(active ? "stop" : "start"), children: active ? "停止翻页" : "启动翻页" })
+      ] }),
+      /* @__PURE__ */ jsxs("div", { role: "status", children: [
+        label,
+        " · 本次已翻 ",
+        state.pages,
+        " 页"
+      ] }),
+      state.error && /* @__PURE__ */ jsx("div", { role: "alert", style: { color: "#a12622", overflowWrap: "anywhere" }, children: state.error }),
+      /* @__PURE__ */ jsx("div", { style: { color: "#555", fontSize: 12 }, children: "学习时长请在 WE Learn 个人主页查看。" })
+    ] });
+  }
+  function classifyIssue(state) {
+    const status = state.lastStatus || "", error = state.error || "";
+    if (["save-failed", "save-uncertain", "unverified"].includes(status))
+      return { category: "save-uncertain", label: "保存结果需要核实", retry: "先检查平台记录与待上传状态；重新核查不会重发，刷新或等待不会解除提交保护。" };
+    if (status === "needs-answer")
+      return { category: "missing-answer", label: "缺少答案", retry: "补充答案后重试当前页。" };
+    if (/401|403|session|login|登录|会话|need userinfo/i.test(error))
+      return { category: "session", label: "会话失效或访问受限", retry: "恢复登录后重新读取当前页。" };
+    if (/changed|switch|navigation|切换/i.test(error))
+      return { category: "page-changed", label: "页面已经变化", retry: "重新读取当前页，旧页面的答案不会继续写入。" };
+    if (/timed? ?out|timeout|fetch|network|HTTP 5|加载|loading/i.test(error))
+      return { category: "network", label: "请求或加载失败", retry: "先核实当前页的提交状态；结果不明时不要重复提交。" };
+    if (["unsupported-questions", "no-submit"].includes(status) || /control|binding|ngModel|ambiguous/i.test(error))
+      return { category: "control", label: "控件或题型待适配", retry: "导出结构诊断，保留当前页供本地排查。" };
+    if (["needs-recording", "needs-upload", "app-required", "start-required", "confirmation-required"].includes(status))
+      return { category: "manual-action", label: "需要手动操作", retry: "按页面要求完成后，再重新读取当前页。" };
+    return { category: error ? "unknown" : "none", label: error ? "尚未分类的错误" : "暂无已识别故障", retry: error ? "导出诊断后检查当前页，不自动重复提交。" : "" };
+  }
+  const safeTag = /^(?:input|textarea|select|button|div|span|p|et-(?:blank|choice|tof|select|matching|sort|checking|talk|recorder))$/;
+  function diagnosticStructure(doc) {
+    const controls = [];
+    const nodes = doc.querySelectorAll("input,textarea,select,button,[ng-model],[contenteditable],[data-controltype],et-blank,et-choice,et-tof,et-select,et-matching,et-sort,et-checking");
+    for (let i2 = 0; i2 < Math.min(nodes.length, 200); i2++) {
+      const el = nodes[i2];
+      if (el.closest("#welearn-helper,#eocs-helper,[data-welearn-helper]"))
+        continue;
+      const tag = el.tagName.toLowerCase(), type = el.getAttribute("type") || "";
+      if (type === "password" || type === "hidden")
+        continue;
+      controls.push({
+        tag: safeTag.test(tag) ? tag : "other",
+        type: ["text", "radio", "checkbox", "submit", "button", "number", "file"].includes(type) ? type : "",
+        angular: el.hasAttribute("ng-model"),
+        editable: el.getAttribute("contenteditable") === "true",
+        disabled: el.hasAttribute("disabled")
+      });
+    }
+    return { controls, truncated: nodes.length > 200 };
+  }
+  function createDiagnostic(state, doc, build = "155e67ffe7622475cd1fecf886cecf44dcec664b92181b32f482554e4b0c2a8c") {
+    const issue = classifyIssue(state), structure = diagnosticStructure(doc);
+    const evidence = state.evidence;
+    const bundle = {
+      schema: "welearn-diagnostic/v1",
+      createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+      sourceBuild: /^[a-f0-9]{64}$/.test(build) ? build : "development",
+      category: issue.category,
+      status: ["idle", "running", "navigating", "stopped", "pending", "finished", "error"].includes(state.status) ? state.status : "error",
+      counts: { processed: Math.max(0, Math.min(200, Number(state.processed) || 0)), submitted: Math.max(0, Math.min(200, Number(state.submitted) || 0)), pending: Math.max(0, Math.min(200, Number(state.pending) || 0)) },
+      stages: {
+        filled: Math.max(0, Math.min(1e4, Number(evidence == null ? void 0 : evidence.filled) || 0)),
+        native: ["accepted", "restored"].includes((evidence == null ? void 0 : evidence.native) || "") ? evidence.native : "unverified",
+        save: ["trial-no-save", "commit-failed", "save-rejected", "save-uncertain", "save-accepted-unverified", "commit-accepted-unverified"].includes((evidence == null ? void 0 : evidence.save) || "") ? evidence.save : "unverified",
+        readback: (evidence == null ? void 0 : evidence.readback) === "native-restored" ? "native-restored" : "unverified"
+      },
+      structure
+    };
+    while (new TextEncoder().encode(JSON.stringify(bundle, null, 2)).byteLength > 32768 && bundle.structure.controls.length) {
+      bundle.structure.controls.splice(Math.floor(bundle.structure.controls.length / 2));
+      bundle.structure.truncated = true;
+    }
+    return bundle;
+  }
+  function downloadDiagnostic(state) {
+    const bundle = createDiagnostic(state, document), url = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" }));
+    const a2 = document.createElement("a");
+    a2.href = url;
+    a2.download = `course-diagnostic-${Date.now()}.json`;
+    a2.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1e3);
+  }
+  function MissingAnswers({ request: request2, busy }) {
+    const [answers, setAnswers] = React$1.useState(() => request2.answers || request2.questions.map(() => ""));
+    const ready = answers.length === request2.questions.length && answers.every((answer) => !!answer.trim());
+    const formats = {
+      "et-choice": "填写选项编号，多选用逗号分隔，例如 1,3。",
+      "et-tof": "填写 T 或 F。",
+      "et-select": "填写选项编号。",
+      "et-sort": "按目标顺序填写编号，例如 3,1,2。",
+      "et-checking": "按行填写 yes 或 no，用逗号分隔。",
+      "adl-self-assessment": "按行填写选项编号，用逗号分隔。"
+    };
+    return /* @__PURE__ */ jsxs("fieldset", { disabled: busy, style: { margin: "8px 0", padding: 8, border: "1px solid #bbb" }, children: [
+      /* @__PURE__ */ jsx("legend", { children: "补充当前页答案" }),
+      /* @__PURE__ */ jsx("div", { children: "填完后可重新提交当前页。" }),
+      request2.questions.map((question, index2) => /* @__PURE__ */ jsxs("label", { style: { display: "block", marginTop: 8 }, children: [
+        /* @__PURE__ */ jsxs("strong", { children: [
+          "第 ",
+          index2 + 1,
+          " 项"
+        ] }),
+        /* @__PURE__ */ jsx("div", { style: { whiteSpace: "pre-wrap", maxHeight: 150, overflow: "auto", overflowWrap: "anywhere" }, children: question.context || "请对照课程页面中的题目填写。" }),
+        formats[question.type] && /* @__PURE__ */ jsx("div", { children: formats[question.type] }),
+        /* @__PURE__ */ jsx(
+          "textarea",
+          {
+            "aria-label": `补充答案 ${index2 + 1}`,
+            value: answers[index2] || "",
+            rows: 3,
+            maxLength: 2e4,
+            style: { width: "100%", boxSizing: "border-box", resize: "vertical" },
+            onChange: (event) => setAnswers((previous) => previous.map((value, i2) => i2 === index2 ? event.target.value : value))
+          }
+        )
+      ] }, index2)),
+      /* @__PURE__ */ jsx(Button, { disabled: busy || !ready, onClick: () => {
+        var _a2;
+        return (_a2 = pageWindow.WELearnExercise) == null ? void 0 : _a2.supplyAnswers(request2.id, answers);
+      }, children: "补答并提交当前页" }),
+      /* @__PURE__ */ jsx("div", { style: { fontSize: 12, color: "#555" }, children: "答案仅用于当前课程会话；刷新后清空。" })
+    ] });
+  }
+  function CourseStatus({ visible: visible2 }) {
+    var _a2;
+    const [state, setState] = React$1.useState();
+    const [recoveryError, setRecoveryError] = React$1.useState("");
+    React$1.useEffect(() => {
+      var _a3;
+      if (!visible2)
+        return;
+      const runner = pageWindow.WELearnExercise;
+      return (_a3 = runner == null ? void 0 : runner.subscribeCourseState) == null ? void 0 : _a3.call(runner, setState);
+    }, [visible2]);
+    if (!state)
+      return null;
+    const active = state.status === "running" || state.status === "navigating";
+    const outstanding = state.outstanding || [];
+    const recovery = state.recovery;
+    const recoveryLabels = {
+      "identity-unavailable": "无法确认当前账号或练习，已暂停自动提交。请重新打开课程。",
+      "storage-unavailable": "无法检查本页的提交状态，已暂停自动提交。",
+      "lock-unavailable": "本页可能正在提交，请稍后再试。",
+      "crypto-unavailable": "当前浏览器无法自动提交，请在课程页手动完成。",
+      active: "本页正在提交，请稍候。",
+      uncertain: "为避免重复提交，本页已暂停。",
+      "accepted-unverified": "为避免重复提交，本页已暂停。",
+      "record-invalid": "无法检查本页的提交状态，已暂停自动提交。",
+      "context-changed": "账号或练习已更换，请重新打开课程。"
+    };
+    const recover = (attemptId) => {
+      setRecoveryError("");
+      const runner = pageWindow.WELearnExercise;
+      Promise.resolve(attemptId ? runner == null ? void 0 : runner.authorizeSubmissionRetry(attemptId) : runner == null ? void 0 : runner.recheckSubmission()).catch(() => setRecoveryError("未能检查提交状态，请重新打开课程。"));
+    };
+    const issue = classifyIssue(state);
+    const labels = { idle: "尚未开始", running: "正在处理", navigating: "正在打开待办", stopped: "已停止", pending: state.lastStatus === "no-submit" || (recovery == null ? void 0 : recovery.state) === "blocked" ? "已暂停" : "本轮已结束，仍有待办", finished: "本轮已结束", error: "运行出错" };
+    const reasons = {
+      "needs-answer": "这页还有题目没答完。",
+      "app-required": "手机专用页仍需在手机端完成。",
+      "needs-recording": "当前页仍需录音。",
+      "needs-upload": "当前页仍需上传作品。",
+      "start-required": "当前课程测试需要单独开始。",
+      "unsupported-questions": "当前题型尚未适配。",
+      "no-submit": ((_a2 = state.evidence) == null ? void 0 : _a2.filled) ? "这页已填好，未找到提交按钮。请在课程页检查并手动完成。" : "请在课程页手动完成这页练习。",
+      "save-failed": "本页提交失败，请在课程页检查。",
+      "save-uncertain": "为避免重复提交，本页已暂停。",
+      unverified: "为避免重复提交，本页已暂停。"
+    };
+    const pendingLabels = {
+      "needs-answer": "缺少答案",
+      "needs-recording": "需录音",
+      "needs-upload": "需上传作品",
+      "app-required": "需手机应用",
+      "start-required": "待开始",
+      "unsupported-questions": "题型待适配",
+      "save-failed": "提交失败",
+      "unverified": "待检查",
+      "incomplete": "尚未答完",
+      "save-uncertain": "待检查",
+      "confirmation-required": "待确认提交",
+      "no-submit": "未找到提交入口"
+    };
+    const control = () => {
+      var _a3;
+      return (_a3 = pageWindow.WELearnExercise) == null ? void 0 : _a3.controlCourse(active ? "stop" : state.canContinue ? "continue" : "start", {
+        maxPages: store.userSettings.courseRunMaxPages,
+        skipMobileOnly: store.userSettings.courseRunSkipMobile === true
+      });
+    };
+    return /* @__PURE__ */ jsxs("section", { "aria-label": "连续练习状态", style: { padding: 8, borderTop: "1px solid #bbb", fontSize: 14, lineHeight: "22px" }, children: [
+      /* @__PURE__ */ jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [
+        /* @__PURE__ */ jsx("strong", { children: "连续练习" }),
+        /* @__PURE__ */ jsx(Button, { onClick: control, children: state.status === "navigating" ? "停止切页" : active ? "停止练习" : state.canContinue ? "继续下一页" : "开始练习" })
+      ] }),
+      /* @__PURE__ */ jsxs("div", { role: "status", children: [
+        labels[state.status],
+        " · 已处理 ",
+        state.processed,
+        " 页 · 已提交 ",
+        state.submitted,
+        " 页 · 待完成 ",
+        state.pending,
+        " 页"
+      ] }),
+      !active && !recovery && state.lastStatus && reasons[state.lastStatus] && /* @__PURE__ */ jsx("div", { children: reasons[state.lastStatus] }),
+      recovery && /* @__PURE__ */ jsxs("div", { "aria-label": "提交状态", role: "status", children: [
+        recovery.state === "blocked" ? recoveryLabels[recovery.reason || "uncertain"] : recovery.state === "retry-authorized" ? "下次可以手动重试。" : "本页没有待检查的提交。",
+        /* @__PURE__ */ jsx(Button, { disabled: active, onClick: () => recover(), children: "检查提交记录" }),
+        recovery.state === "blocked" && recovery.attemptId && /* @__PURE__ */ jsx(Button, { disabled: active, onClick: () => recover(recovery.attemptId), children: "已确认未提交，允许下次重试" })
+      ] }),
+      !recovery && !active && /* @__PURE__ */ jsx(Button, { onClick: () => recover(), children: "检查提交记录" }),
+      recoveryError && /* @__PURE__ */ jsx("div", { role: "alert", children: recoveryError }),
+      !active && state.canContinue && /* @__PURE__ */ jsx("div", { children: "可从下一页继续练习。" }),
+      state.error && !recovery && /* @__PURE__ */ jsx("div", { role: "alert", style: { color: "#a12622", overflowWrap: "anywhere" }, children: issue.category === "session" ? "请重新登录并打开课程。" : issue.category === "page-changed" ? "页面已变化，请重新打开练习。" : issue.category === "network" ? "页面加载失败，请检查网络后重试。" : "练习已停止，请检查当前页面。" }),
+      /* @__PURE__ */ jsx(Button, { onClick: () => downloadDiagnostic(state), children: "导出排查信息" }),
+      /* @__PURE__ */ jsx("div", { style: { fontSize: 12, color: "#555" }, children: "导出助手版本、当前步骤和页面结构，不含题目、作答或账号。" }),
+      state.answerRequest && /* @__PURE__ */ jsx(MissingAnswers, { request: state.answerRequest, busy: active }, state.answerRequest.id),
+      outstanding.length > 0 && /* @__PURE__ */ jsxs("details", { "aria-label": "课程会话待办", style: { marginTop: 6 }, children: [
+        /* @__PURE__ */ jsxs("summary", { children: [
+          "本次课程会话仍有 ",
+          outstanding.length,
+          " 页待完成"
+        ] }),
+        /* @__PURE__ */ jsx("ul", { style: { margin: "4px 0", paddingLeft: 20, maxHeight: 150, overflowY: "auto", overflowWrap: "anywhere" }, children: outstanding.map((page) => /* @__PURE__ */ jsxs("li", { children: [
+          page.label,
+          "：",
+          pendingLabels[page.status] || "尚未完成",
+          /* @__PURE__ */ jsx(Button, { disabled: active || !page.canVisit, onClick: () => {
+            var _a3;
+            return (_a3 = pageWindow.WELearnExercise) == null ? void 0 : _a3.visitPending(page.page);
+          }, children: "打开练习" })
+        ] }, page.page)) }),
+        /* @__PURE__ */ jsxs("div", { style: { color: "#555", fontSize: 12 }, children: [
+          store.userSettings.autoSolve && "打开练习时会自动答题。",
+          "补做完成后会从待办中移除。刷新或关闭课程页会清空待办。"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsx("div", { style: { color: "#555", fontSize: 12 }, children: "将从当前页开始答题，答完后自动提交并翻页。答不出的题会跳过，未完成的页面留在待办里。" })
+    ] });
   }
   function getAppTitle() {
     var _a2;
@@ -14046,6 +18352,8 @@ var __publicField = (obj, key, value) => {
                   ]
                 }
               ),
+              /* @__PURE__ */ jsx(CourseStatus, { visible: visibility.log }),
+              /* @__PURE__ */ jsx(TimeStatus, { visible: visibility.log }),
               /* @__PURE__ */ jsxs(
                 SimpleBar,
                 {
@@ -14118,8 +18426,12 @@ var __publicField = (obj, key, value) => {
       error: "rgb(231, 71, 93)"
     },
     answerTypeColorMapping: {
-      GPT: "orange",
+      "AI 参考": "#a95704",
       标答: "limegreen",
+      参考: "#3579b8",
+      题库参考: "#19724a",
+      多人提供: "#3579b8",
+      按选项匹配: "#3579b8",
       无答案: "rgb(231, 71, 93)"
     }
   };
@@ -14155,6 +18467,7 @@ var __publicField = (obj, key, value) => {
     //基准页面
     "centercourseware.sflep.com",
     //练习答题页面，子页面
+    "https://appcourse.sflep.com/",
     ".sflep.com/test/",
     //考试答题页面
     "wetest.sflep.com/Test"
@@ -14189,6 +18502,8 @@ var __publicField = (obj, key, value) => {
   }
   (async function() {
     await initialUserSettings();
+    initializeExercise();
+    initializeTime();
     initialize();
   })();
   var monkeyWindow = window;
